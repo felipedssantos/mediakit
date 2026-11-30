@@ -34,7 +34,7 @@
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.14.1",
     "animejs": "^4.5.0",
-    "lucide-react": "^1.41.0",
+    "lucide-react": "^1.82.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zustand": "^5.0.15"
