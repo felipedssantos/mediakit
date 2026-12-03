@@ -1,6 +1,7 @@
-import { Film, Music } from "lucide-react";
+import { Film, Languages, Music } from "lucide-react";
 
 import { useT } from "../../hooks/useLocale";
+import { formatResolutionLabel } from "../../lib/youtube";
 import type { YoutubeDownloadOptions } from "../../types/youtube";
 import { FieldHint } from "../FieldHint";
 import { SelectField } from "../SelectField";
@@ -10,22 +11,28 @@ import { OutputDirField } from "../settings/OutputDirField";
 interface YoutubeDownloadOptionsPanelProps {
   mode: "video" | "audio";
   quality: YoutubeDownloadOptions["quality"];
+  availableHeights: number[];
   audioFormat: YoutubeDownloadOptions["audio_format"];
+  allAudioTracks: boolean;
   outputDir: string;
   onModeChange: (mode: "video" | "audio") => void;
   onQualityChange: (quality: YoutubeDownloadOptions["quality"]) => void;
   onAudioFormatChange: (format: YoutubeDownloadOptions["audio_format"]) => void;
+  onAllAudioTracksChange: (enabled: boolean) => void;
   onPickFolder: () => void;
 }
 
 export function YoutubeDownloadOptionsPanel({
   mode,
   quality,
+  availableHeights,
   audioFormat,
+  allAudioTracks,
   outputDir,
   onModeChange,
   onQualityChange,
   onAudioFormatChange,
+  onAllAudioTracksChange,
   onPickFolder,
 }: YoutubeDownloadOptionsPanelProps) {
   const t = useT();
@@ -43,6 +50,22 @@ export function YoutubeDownloadOptionsPanel({
       detail: t.youtube.modeAudioDetail,
     },
   ];
+
+  const qualityOptions: Array<{
+    value: YoutubeDownloadOptions["quality"];
+    label: string;
+  }> =
+    availableHeights.length > 0
+      ? availableHeights.map((height) => ({
+          value: `${height}p` as YoutubeDownloadOptions["quality"],
+          label: formatResolutionLabel(height),
+        }))
+      : [
+          { value: "best", label: t.youtube.qualityBest },
+          { value: "1080p", label: t.youtube.quality1080 },
+          { value: "720p", label: t.youtube.quality720 },
+          { value: "480p", label: t.youtube.quality480 },
+        ];
 
   return (
     <div>
@@ -94,12 +117,7 @@ export function YoutubeDownloadOptionsPanel({
               value={quality}
               onChange={onQualityChange}
               hint={t.youtube.videoQualityHint}
-              options={[
-                { value: "best", label: t.youtube.qualityBest },
-                { value: "1080p", label: t.youtube.quality1080 },
-                { value: "720p", label: t.youtube.quality720 },
-                { value: "480p", label: t.youtube.quality480 },
-              ]}
+              options={qualityOptions}
             />
           ) : (
             <SelectField<YoutubeDownloadOptions["audio_format"]>
@@ -122,6 +140,52 @@ export function YoutubeDownloadOptionsPanel({
             />
             <FieldHint>{t.youtube.batchDirHint}</FieldHint>
           </div>
+
+          {mode === "video" && (
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-line bg-inset px-3.5 py-3 sm:col-span-2">
+              <div className="flex min-w-0 items-start gap-2.5">
+                <span
+                  className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                    allAudioTracks
+                      ? "bg-accent-soft text-accent"
+                      : "bg-elevated text-ink-3"
+                  }`}
+                >
+                  <Languages size={15} />
+                </span>
+                <div className="min-w-0">
+                  <span
+                    id="youtube-dubbing-label"
+                    className="block text-xs font-semibold text-ink"
+                  >
+                    {t.youtube.dubbingTracksLabel}
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-4 text-ink-2">
+                    {t.youtube.dubbingTracksHint}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={allAudioTracks}
+                aria-labelledby="youtube-dubbing-label"
+                onClick={() => onAllAudioTracksChange(!allAudioTracks)}
+                className={`ui-control relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-inset ${
+                  allAudioTracks
+                    ? "border-accent bg-accent shadow-[0_0_12px_var(--accent-glow)]"
+                    : "border-line-strong bg-elevated"
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                    allAudioTracks ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,5 +1,11 @@
 import type { JobStatus } from "./job";
 
+export interface YoutubeAudioTrack {
+  language: string;
+  label: string;
+  is_original: boolean;
+}
+
 export interface YoutubeVideo {
   id: string;
   title: string;
@@ -8,12 +14,18 @@ export interface YoutubeVideo {
   thumbnail: string | null;
   url: string;
   source: string | null;
+  audio_tracks?: YoutubeAudioTrack[];
+  available_heights?: number[];
 }
+
+export type YoutubeQuality = "best" | `${number}p`;
 
 export interface YoutubeDownloadOptions {
   mode: "video" | "audio";
-  quality: "best" | "1080p" | "720p" | "480p";
+  quality: YoutubeQuality;
   audio_format: "m4a" | "mp3";
+  all_audio_tracks: boolean;
+  selected_audio_languages?: string[];
 }
 
 export interface YoutubeDownloadJob {

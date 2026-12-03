@@ -3037,7 +3037,7 @@ dependencies = [
 
 [[package]]
 name = "mediakit"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "arboard",
  "base64 0.23.1",

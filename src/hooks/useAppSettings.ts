@@ -15,6 +15,7 @@ export interface AppSettingsData {
   youtubeMode: "video" | "audio";
   youtubeQuality: YoutubeDownloadOptions["quality"];
   youtubeAudioFormat: YoutubeDownloadOptions["audio_format"];
+  youtubeAllAudioTracks: boolean;
   youtubeOutputDir: string | null;
 }
 
@@ -29,6 +30,7 @@ export const DEFAULT_APP_SETTINGS: AppSettingsData = {
   youtubeMode: "video",
   youtubeQuality: "best",
   youtubeAudioFormat: "m4a",
+  youtubeAllAudioTracks: true,
   youtubeOutputDir: null,
 };
 
@@ -72,6 +74,7 @@ function extractData(state: AppSettingsStore): AppSettingsData {
     youtubeMode: state.youtubeMode,
     youtubeQuality: state.youtubeQuality,
     youtubeAudioFormat: state.youtubeAudioFormat,
+    youtubeAllAudioTracks: state.youtubeAllAudioTracks,
     youtubeOutputDir: state.youtubeOutputDir,
   };
 }

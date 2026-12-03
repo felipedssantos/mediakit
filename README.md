@@ -78,6 +78,7 @@ Watch in full quality: [MP4](https://github.com/felipedssantos/mediakit/releases
 ### Media Downloader
 
 - Download videos or audio-only tracks from YouTube and other `yt-dlp`-compatible sites.
+- **Multi-Language Dubbing Audio (YouTube)**: When downloading YouTube videos, detects all available dubbed audio tracks and embeds the selected languages into the MP4 container (one best stream per language via `--audio-multistreams`), with a default-on toggle and per-video language selection inside each video card.
 - Quality selector (`best`, `1080p`, `720p`, `480p`) and batch URL input (one link per line).
 - Optional local browser cookie reading (`--cookies-from-browser`) for authenticated or age-restricted media.
 
@@ -129,7 +130,7 @@ Download the installer for your OS from the [GitHub Releases](https://github.com
 2. _(Optional)_ Verify the SHA-256 checksum against `SHA256SUMS.txt` attached to the release:
 
 ```powershell
-Get-FileHash .\MediaKit_0.4.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\MediaKit_0.5.0_x64-setup.exe -Algorithm SHA256
 ```
 
 3. Run the installer and follow the setup wizard.
@@ -143,14 +144,14 @@ Get-FileHash .\MediaKit_0.4.0_x64-setup.exe -Algorithm SHA256
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
-sudo apt install ./MediaKit_0.4.0_amd64.deb
+sudo apt install ./MediaKit_0.5.0_amd64.deb
 ```
 
 - **Portable (`.AppImage`)**:
 
 ```bash
-chmod +x MediaKit_0.4.0_amd64.AppImage
-./MediaKit_0.4.0_amd64.AppImage
+chmod +x MediaKit_0.5.0_amd64.AppImage
+./MediaKit_0.5.0_amd64.AppImage
 ```
 
 ## Quick Usage Guide

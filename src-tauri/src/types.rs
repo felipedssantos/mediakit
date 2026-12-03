@@ -95,6 +95,13 @@ pub struct HwCapabilities {
     pub available_gpus: Vec<GpuVendor>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct YoutubeAudioTrack {
+    pub language: String,
+    pub label: String,
+    pub is_original: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct YoutubeVideo {
     pub id: String,
@@ -104,6 +111,14 @@ pub struct YoutubeVideo {
     pub thumbnail: Option<String>,
     pub url: String,
     pub source: Option<String>,
+    #[serde(default)]
+    pub audio_tracks: Vec<YoutubeAudioTrack>,
+    #[serde(default)]
+    pub available_heights: Vec<u32>,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -111,6 +126,10 @@ pub struct YoutubeDownloadOptions {
     pub mode: String,
     pub quality: String,
     pub audio_format: String,
+    #[serde(default = "default_true")]
+    pub all_audio_tracks: bool,
+    #[serde(default)]
+    pub selected_audio_languages: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
