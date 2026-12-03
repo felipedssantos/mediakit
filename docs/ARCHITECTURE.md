@@ -40,7 +40,7 @@ flowchart LR
 - **`sidecar.rs` & `progress.rs`**: Shared sidecar spawning, line-stream reading with tail buffering, cancellation polling, and FFmpeg/yt-dlp progress & speed parsers.
 - **`presets/`**: Split into `video.rs` (H.264, HEVC, NVENC, stream copy, audio extraction), `image.rs` (JPEG, PNG, WebP, BMP, TIFF), and `builder.rs`.
 - **`probe/` & `worker/`**: Media probing (`ffprobe`) and FFmpeg worker execution (`ffmpeg.rs`).
-- **`youtube/`**: `probe.rs` (yt-dlp JSON probing), `cookies.rs` (managed `CookieCache` state), `download.rs` (yt-dlp streaming worker with `JobStatus::Finalizing` during mux/audio post-processing), and `manager.rs`.
+- **`youtube/`**: `probe.rs` (yt-dlp JSON probing), `cookies.rs` (managed `CookieCache` state), `download.rs` (yt-dlp streaming worker with multi-language YouTube dubbing track selection via `--audio-multistreams` and `JobStatus::Finalizing` during mux/audio post-processing), and `manager.rs`.
 - **`desktop.rs`**: System tray icon, single-instance focus restoration, close-to-tray lifecycle, and Windows autostart handling.
 
 ## Feature Flags

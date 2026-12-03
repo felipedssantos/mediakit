@@ -289,6 +289,14 @@ export const en: Translations = {
     audioMp3: "MP3 (plays everywhere)",
     windowsVideosDir: "System Videos folder",
     batchDirHint: "All files in this queue will be saved to this folder.",
+    dubbingTracksLabel: "Dubbing audio tracks (YouTube)",
+    dubbingTracksHint: "Choose which audio languages to include in the MP4.",
+    dubbingSelectTracks: "Selected languages",
+    dubbingSelectAll: "Select all",
+    dubbingOriginalOnly: "Original only",
+    dubbingOriginalBadge: "Original",
+    dubbingCountBadge: (selected: number, total: number) =>
+      `${selected}/${total}`,
     downloadSingle: "Download video",
     downloadMany: (count: number) => `Download ${count} videos`,
     downloadHint:

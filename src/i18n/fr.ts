@@ -296,6 +296,14 @@ export const fr: Translations = {
     windowsVideosDir: "Dossier Vidéos du système",
     batchDirHint:
       "Tous les fichiers de cette file seront enregistrés dans ce dossier.",
+    dubbingTracksLabel: "Pistes de doublage (YouTube)",
+    dubbingTracksHint: "Choisissez les langues audio à inclure dans le MP4.",
+    dubbingSelectTracks: "Langues sélectionnées",
+    dubbingSelectAll: "Tout sélectionner",
+    dubbingOriginalOnly: "Original seul",
+    dubbingOriginalBadge: "Original",
+    dubbingCountBadge: (selected: number, total: number) =>
+      `${selected}/${total}`,
     downloadSingle: "Télécharger la vidéo",
     downloadMany: (count: number) => `Télécharger ${count} vidéos`,
     downloadHint:

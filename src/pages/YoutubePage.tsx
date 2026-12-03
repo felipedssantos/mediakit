@@ -135,17 +135,26 @@ export function YoutubePage() {
                 <PendingLinksList
                   items={form.pending}
                   readyCount={form.readyItems.length}
+                  showDubbingSelector={
+                    form.mode === "video" && form.allAudioTracks
+                  }
                   onRemove={form.removePending}
+                  onToggleAudioLanguage={form.toggleAudioLanguage}
+                  onSelectAllAudioTracks={form.selectAllAudioTracks}
+                  onSelectOriginalAudioOnly={form.selectOriginalAudioOnly}
                 />
 
                 <YoutubeDownloadOptionsPanel
                   mode={form.mode}
                   quality={form.quality}
+                  availableHeights={form.availableHeights}
                   audioFormat={form.audioFormat}
+                  allAudioTracks={form.allAudioTracks}
                   outputDir={form.outputDir}
                   onModeChange={form.setMode}
                   onQualityChange={form.setQuality}
                   onAudioFormatChange={form.setAudioFormat}
+                  onAllAudioTracksChange={form.setAllAudioTracks}
                   onPickFolder={() => void form.handlePickFolder()}
                 />
               </section>

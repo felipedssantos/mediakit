@@ -112,6 +112,27 @@ pub fn parse_video(json: Value) -> AppResult<YoutubeVideo> {
         .unwrap_or("")
         .to_string();
 
+    let source = source_from_json(&json);
+    let formats = json.get("formats").and_then(Value::as_array);
+    let available_heights = formats
+        .map(|list| crate::youtube::extract_available_heights(list))
+        .unwrap_or_default();
+    let audio_tracks = if source
+        .as_deref()
+        .is_some_and(|name| name.eq_ignore_ascii_case("youtube"))
+    {
+        formats
+            .map(|list| {
+                crate::youtube::extract_dubbing_audio_choices(list)
+                    .into_iter()
+                    .map(|choice| choice.track)
+                    .collect()
+            })
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+
     Ok(YoutubeVideo {
         id,
         title,
@@ -119,7 +140,9 @@ pub fn parse_video(json: Value) -> AppResult<YoutubeVideo> {
         duration,
         thumbnail,
         url,
-        source: source_from_json(&json),
+        source,
+        audio_tracks,
+        available_heights,
     })
 }
 
@@ -199,6 +222,26 @@ mod tests {
         assert_eq!(video.channel, "UploaderName");
         assert_eq!(video.thumbnail.as_deref(), Some("https://img/2.jpg"));
         assert_eq!(video.source.as_deref(), Some("Youtube"));
+    }
+
+    #[test]
+    fn extracts_unique_video_heights_descending() {
+        let video = parse_video(json!({
+            "id": "abc",
+            "title": "4K Demo",
+            "formats": [
+                {"vcodec": "none", "acodec": "mp4a", "height": null},
+                {"vcodec": "avc1", "acodec": "none", "height": 480},
+                {"vcodec": "vp9", "acodec": "none", "height": 2160},
+                {"vcodec": "av01", "acodec": "none", "height": 1080},
+                {"vcodec": "avc1", "acodec": "none", "height": 1080},
+                {"vcodec": "vp9", "acodec": "none", "height": 1440},
+                {"vcodec": "avc1", "acodec": "none", "height": 720}
+            ]
+        }))
+        .unwrap();
+
+        assert_eq!(video.available_heights, vec![2160, 1440, 1080, 720, 480]);
     }
 
     #[test]

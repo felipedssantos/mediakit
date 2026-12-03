@@ -288,6 +288,14 @@ export const ptBR = {
     audioMp3: "MP3 (abre em qualquer lugar)",
     windowsVideosDir: "Pasta Vídeos do sistema",
     batchDirHint: "Todos os arquivos desta fila serão salvos nesta pasta.",
+    dubbingTracksLabel: "Faixas de dublagem (YouTube)",
+    dubbingTracksHint: "Escolha quais idiomas de áudio incluir no MP4.",
+    dubbingSelectTracks: "Idiomas selecionados",
+    dubbingSelectAll: "Selecionar todas",
+    dubbingOriginalOnly: "Só original",
+    dubbingOriginalBadge: "Original",
+    dubbingCountBadge: (selected: number, total: number) =>
+      `${selected}/${total}`,
     downloadSingle: "Baixar vídeo",
     downloadMany: (count: number) => `Baixar ${count} vídeos`,
     downloadHint:

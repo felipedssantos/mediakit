@@ -153,6 +153,8 @@ mod tests {
             mode: "video".into(),
             quality: "1080p".into(),
             audio_format: "m4a".into(),
+            all_audio_tracks: true,
+            selected_audio_languages: Some(vec!["en".into(), "pt".into()]),
         };
         assert!(validate_download_options(&ok).is_ok());
 
@@ -160,6 +162,8 @@ mod tests {
             mode: "video".into(),
             quality: "1080p".into(),
             audio_format: "--exec".into(),
+            all_audio_tracks: false,
+            selected_audio_languages: None,
         };
         assert!(validate_download_options(&bad).is_err());
     }

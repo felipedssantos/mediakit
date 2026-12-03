@@ -3,7 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getT } from "./useLocale";
 import { pickOutputDirectory } from "../lib/api/files";
 import { defaultDownloadDir, probeYoutube } from "../lib/api/youtube";
-import { parseYoutubeUrls } from "../lib/youtube";
+import {
+  collectAvailableHeights,
+  parseYoutubeUrls,
+  resolveQualityForHeights,
+} from "../lib/youtube";
 import type { YoutubeDownloadOptions, YoutubeVideo } from "../types/youtube";
 import { formatErrorMessage } from "./createJobQueueStore";
 import { useAppSettings } from "./useAppSettings";
@@ -16,6 +20,7 @@ export interface PendingYoutube {
   status: PendingStatus;
   video?: YoutubeVideo;
   error?: string;
+  selectedAudioLanguages?: string[] | null;
 }
 
 export function useYoutubeForm() {
@@ -37,12 +42,28 @@ export function useYoutubeForm() {
     useState<YoutubeDownloadOptions["audio_format"]>(
       appSettings.youtubeAudioFormat,
     );
+  const [allAudioTracks, setAllAudioTracks] = useState<boolean>(
+    appSettings.youtubeAllAudioTracks,
+  );
 
   const probedUrlsRef = useRef<Set<string>>(new Set());
 
   const readyItems = useMemo(
     () => pending.filter((item) => item.status === "ready" && item.video),
     [pending],
+  );
+  const availableHeights = useMemo(
+    () => collectAvailableHeights(readyItems.map((item) => item.video)),
+    [readyItems],
+  );
+  const effectiveQuality = useMemo(
+    () =>
+      resolveQualityForHeights(
+        quality,
+        availableHeights,
+        appSettings.youtubeQuality,
+      ),
+    [quality, availableHeights, appSettings.youtubeQuality],
   );
   const urlCount = parseYoutubeUrls(urlText).length;
 
@@ -134,6 +155,50 @@ export function useYoutubeForm() {
     if (directory) setOutputDir(directory);
   }
 
+  function toggleAudioLanguage(url: string, language: string) {
+    setPending((items) =>
+      items.map((item) => {
+        if (item.url !== url) return item;
+        const allLangs = (item.video?.audio_tracks ?? []).map((t) => t.language);
+        if (allLangs.length === 0) return item;
+        const current = item.selectedAudioLanguages ?? allLangs;
+        const exists = current.includes(language);
+        if (exists) {
+          if (current.length <= 1) return item;
+          return {
+            ...item,
+            selectedAudioLanguages: current.filter((l) => l !== language),
+          };
+        }
+        const next = [...current, language];
+        return {
+          ...item,
+          selectedAudioLanguages: next.length >= allLangs.length ? null : next,
+        };
+      }),
+    );
+  }
+
+  function selectAllAudioTracks(url: string) {
+    setPending((items) =>
+      items.map((item) =>
+        item.url === url ? { ...item, selectedAudioLanguages: null } : item,
+      ),
+    );
+  }
+
+  function selectOriginalAudioOnly(url: string) {
+    setPending((items) =>
+      items.map((item) => {
+        if (item.url !== url) return item;
+        const tracks = item.video?.audio_tracks ?? [];
+        const original = tracks.find((t) => t.is_original) ?? tracks[0];
+        if (!original) return item;
+        return { ...item, selectedAudioLanguages: [original.language] };
+      }),
+    );
+  }
+
   async function handleDownload() {
     if (readyItems.length === 0) {
       setError(getT().youtube.errProbeFirst);
@@ -144,10 +209,11 @@ export function useYoutubeForm() {
       return;
     }
 
-    const options: YoutubeDownloadOptions = {
+    const baseOptions: YoutubeDownloadOptions = {
       mode,
-      quality,
+      quality: effectiveQuality,
       audio_format: audioFormat,
+      all_audio_tracks: allAudioTracks,
     };
 
     setBusy(true);
@@ -158,7 +224,15 @@ export function useYoutubeForm() {
           url: item.video!.url || item.url,
           title: item.video!.title,
           outputDir,
-          options,
+          options: {
+            ...baseOptions,
+            selected_audio_languages:
+              allAudioTracks &&
+              (item.video?.audio_tracks?.length ?? 0) >= 2 &&
+              item.selectedAudioLanguages != null
+                ? item.selectedAudioLanguages
+                : undefined,
+          },
         })),
       );
       probedUrlsRef.current.clear();
@@ -183,10 +257,16 @@ export function useYoutubeForm() {
     outputDir,
     mode,
     setMode,
-    quality,
+    quality: effectiveQuality,
+    availableHeights,
     setQuality,
     audioFormat,
     setAudioFormat,
+    allAudioTracks,
+    setAllAudioTracks,
+    toggleAudioLanguage,
+    selectAllAudioTracks,
+    selectOriginalAudioOnly,
     removePending,
     handleProbe,
     handlePickFolder,

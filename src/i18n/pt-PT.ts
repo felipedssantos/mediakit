@@ -292,6 +292,14 @@ export const ptPT: Translations = {
     audioMp3: "MP3 (abre em qualquer lado)",
     windowsVideosDir: "Pasta Vídeos do sistema",
     batchDirHint: "Todos os ficheiros desta fila serão guardados nesta pasta.",
+    dubbingTracksLabel: "Faixas de dobragem (YouTube)",
+    dubbingTracksHint: "Escolha que idiomas de áudio incluir no MP4.",
+    dubbingSelectTracks: "Idiomas selecionados",
+    dubbingSelectAll: "Selecionar todas",
+    dubbingOriginalOnly: "Só original",
+    dubbingOriginalBadge: "Original",
+    dubbingCountBadge: (selected: number, total: number) =>
+      `${selected}/${total}`,
     downloadSingle: "Transferir vídeo",
     downloadMany: (count: number) => `Transferir ${count} vídeos`,
     downloadHint:

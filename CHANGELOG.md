@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-03
+
+### Added
+
+- Automatic multi-language dubbing audio track detection and embedding for YouTube video downloads (`--audio-multistreams`), selecting the best stream per language (preferring `m4a` and non-DRC) and keeping the original track first.
+- Per-video audio language selector inside each probed video card (`PendingLinksList`) with interactive language chips, **Select all** / **Original only** shortcuts, and a global `all_audio_tracks` toggle (enabled by default) in `YoutubeDownloadOptionsPanel`.
+- Full localization for the dubbing toggle and track selector across `en`, `pt-BR`, `pt-PT`, `es`, and `fr`.
+
 ## [0.4.0] - 2026-11-28
 
 ### Added
@@ -54,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Experimental screenshot & annotation overlay (`SCREENSHOT_ENABLED = false` by default).
 - Open-source repository setup: MIT license, contributing guidelines, code of conduct, security policy, CI workflow, ESLint/Prettier/Vitest, `rustfmt`/Clippy, pinned sidecar SHA-256 downloads, and architecture docs.
 
+[0.5.0]: https://github.com/felipedssantos/mediakit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/felipedssantos/mediakit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/felipedssantos/mediakit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/felipedssantos/mediakit/compare/v0.1.0...v0.2.0
