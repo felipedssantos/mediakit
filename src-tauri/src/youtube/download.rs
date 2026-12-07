@@ -61,18 +61,20 @@ pub async fn run_download(
     ];
 
     let preferred_browser = app.state::<CookieCache>().preferred();
-    let dubbing_audio_ids =
-        if job.options.mode == "video" && job.options.all_audio_tracks && is_youtube_url(&job.url) {
-            probe_dubbing_audio_ids(
-                &app,
-                job.url.trim(),
-                preferred_browser.as_deref(),
-                job.options.selected_audio_languages.as_deref(),
-            )
-            .await
-        } else {
-            Vec::new()
-        };
+    let dubbing_audio_ids = if job.options.mode == "video"
+        && job.options.all_audio_tracks
+        && is_youtube_url(&job.url)
+    {
+        probe_dubbing_audio_ids(
+            &app,
+            job.url.trim(),
+            preferred_browser.as_deref(),
+            job.options.selected_audio_languages.as_deref(),
+        )
+        .await
+    } else {
+        Vec::new()
+    };
 
     let mut expected_parts: u32 = if job.options.mode == "audio" { 1 } else { 2 };
 

@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-07
+
+### Added
+
+- **Image Downloader** page in the **Internet** group: paste URLs from Instagram, Pinterest, other social networks (`gallery-dl` sidecar), or generic web pages (HTML fallback) to preview and select images for download.
+- Output options per batch: save **Original** files or **Compress / Optimize** via FFmpeg (`WebP`, `JPEG`, `PNG`, quality picker/slider, and max-edge resizing `1920px`, `1280px`, `800px`) with unique non-colliding filenames.
+- `gallery-dl` (`2026.12.07`) sidecar integration with SHA-256 verification, auto-repair on Windows, custom path configuration in Settings, and Linux build support.
+- Optional Netscape `cookies.txt` import with an in-app browser export guide (Brave, Chrome, Edge, Firefox) for authenticated posts, plus `proxy_image_preview` fallback for hotlink-protected thumbnails.
+
 ## [0.5.0] - 2026-12-03
 
 ### Added
@@ -62,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Experimental screenshot & annotation overlay (`SCREENSHOT_ENABLED = false` by default).
 - Open-source repository setup: MIT license, contributing guidelines, code of conduct, security policy, CI workflow, ESLint/Prettier/Vitest, `rustfmt`/Clippy, pinned sidecar SHA-256 downloads, and architecture docs.
 
+[0.6.0]: https://github.com/felipedssantos/mediakit/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/felipedssantos/mediakit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/felipedssantos/mediakit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/felipedssantos/mediakit/compare/v0.2.0...v0.3.0

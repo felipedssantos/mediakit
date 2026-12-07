@@ -51,7 +51,7 @@ Watch in full quality: [MP4](https://github.com/felipedssantos/mediakit/releases
 
 - **100% Local Processing**: Everything runs offline on your machine using **Tauri 2**, **React 19**, **TypeScript**, and **Rust**. No files, URLs, or metadata are uploaded to external servers.
 - **No Accounts or Limits**: Compress and convert batches of files without size caps, watermarks, or subscriptions.
-- **Verified Sidecars**: Bundles `ffmpeg`, `ffprobe`, and `yt-dlp` via pinned versions with SHA-256 checksum verification (or custom user-configured paths in Settings).
+- **Verified Sidecars**: Bundles `ffmpeg`, `ffprobe`, `yt-dlp`, and `gallery-dl` via pinned versions with SHA-256 checksum verification (or custom user-configured paths in Settings).
 
 ## Features
 
@@ -81,6 +81,13 @@ Watch in full quality: [MP4](https://github.com/felipedssantos/mediakit/releases
 - **Multi-Language Dubbing Audio (YouTube)**: When downloading YouTube videos, detects all available dubbed audio tracks and embeds the selected languages into the MP4 container (one best stream per language via `--audio-multistreams`), with a default-on toggle and per-video language selection inside each video card.
 - Quality selector (`best`, `1080p`, `720p`, `480p`) and batch URL input (one link per line).
 - Optional local browser cookie reading (`--cookies-from-browser`) for authenticated or age-restricted media.
+
+### Image Downloader
+
+- Extract and download images or carousels from **Instagram**, **Pinterest**, other social platforms via `gallery-dl`, or standard web pages via automatic HTML fallback (`og:image` and `srcset`).
+- Visual thumbnail grid with dimensions, format badges, skipped-video notices for mixed carousels, and per-image selection.
+- Save images in their **Original** quality/format or **Compress / Optimize** with FFmpeg (WebP, JPEG, PNG, quality slider, and max-edge resizing: `1920px`, `1280px`, `800px`).
+- Optional `cookies.txt` import (with built-in browser export tutorial for Chrome, Brave, Edge, and Firefox) for login-gated posts.
 
 ### Batch Queue & Settings
 
@@ -130,7 +137,7 @@ Download the installer for your OS from the [GitHub Releases](https://github.com
 2. _(Optional)_ Verify the SHA-256 checksum against `SHA256SUMS.txt` attached to the release:
 
 ```powershell
-Get-FileHash .\MediaKit_0.5.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\MediaKit_0.6.0_x64-setup.exe -Algorithm SHA256
 ```
 
 3. Run the installer and follow the setup wizard.
@@ -144,14 +151,14 @@ Get-FileHash .\MediaKit_0.5.0_x64-setup.exe -Algorithm SHA256
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
-sudo apt install ./MediaKit_0.5.0_amd64.deb
+sudo apt install ./MediaKit_0.6.0_amd64.deb
 ```
 
 - **Portable (`.AppImage`)**:
 
 ```bash
-chmod +x MediaKit_0.5.0_amd64.AppImage
-./MediaKit_0.5.0_amd64.AppImage
+chmod +x MediaKit_0.6.0_amd64.AppImage
+./MediaKit_0.6.0_amd64.AppImage
 ```
 
 ## Quick Usage Guide

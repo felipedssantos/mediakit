@@ -20,6 +20,7 @@ const EMPTY_CONFIG: SidecarConfig = {
   ffmpeg_path: null,
   ffprobe_path: null,
   ytdlp_path: null,
+  gallerydl_path: null,
 };
 
 interface SidecarsStore {

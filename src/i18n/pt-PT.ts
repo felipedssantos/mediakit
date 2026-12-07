@@ -135,6 +135,13 @@ export const ptPT: Translations = {
           "Cole ligações de vídeos da internet para transferir o vídeo completo ou só o áudio em MP3.",
       },
       {
+        id: "image_download" as const,
+        name: "Transferir imagens",
+        tag: "Instagram · Pinterest · Web",
+        detail:
+          "Cole o URL de uma publicação ou página, escolha as imagens e guarde no original ou comprimidas.",
+      },
+      {
         id: "screenshot" as const,
         name: "Captura de ecrã",
         tag: "Captura rápida",
@@ -508,6 +515,7 @@ export const ptPT: Translations = {
     ffmpegExeLabel: "Caminho do ffmpeg",
     ffprobeExeLabel: "Caminho do ffprobe",
     ytdlpExeLabel: "Caminho do yt-dlp",
+    gallerydlExeLabel: "Caminho do gallery-dl",
     withError: "(com erro)",
     restoreDefault: "Restaurar padrão",
     problemLabel: "Problema:",
@@ -531,5 +539,83 @@ export const ptPT: Translations = {
     downloading: "A transferir pacote de atualização",
     installing: "A verificar assinatura e reiniciar...",
     dismissLabel: "Fechar aviso de atualização",
+  },
+  imageDownload: {
+    title: "Transferir imagens",
+    detail:
+      "Analise ligações do Instagram, Pinterest, outras redes ou páginas web e transfira as imagens.",
+    stepsAriaLabel: "Etapas da transferência de imagens",
+    stepLinkLabel: "Ligação",
+    stepSelectLabel: "Imagens e formato",
+    stepDownloadLabel: "Transferir",
+    stepLinks: "Cole a ligação da página ou publicação",
+    pasteClipboard: "Colar ligação",
+    placeholder: "https://www.instagram.com/p/...",
+    analyzeButton: "Analisar imagens",
+    analyzingButton: "A analisar...",
+    cookiesHint:
+      "No Windows, Chrome/Brave/Edge bloqueiam cookies enquanto abertos. Use o Firefox com sessão iniciada ou importe um ficheiro cookies.txt.",
+    cookiesOptional: "Cookies do navegador (opcional: cookies.txt)",
+    cookiesFileLabel: "Cookies",
+    pickCookiesFile: "Importar cookies.txt",
+    howToExportCookies: "Como exportar cookies",
+    cookiesGuideTitle: "Como exportar cookies.txt do navegador",
+    cookiesGuideClose: "Fechar",
+    cookiesGuideBrowsers: [
+      {
+        name: "Brave / Chrome / Edge",
+        steps: [
+          "Instale a extensão \"Get cookies.txt LOCALLY\" na Chrome Web Store (funciona no Chrome, Brave e Edge).",
+          "Abra o Instagram (ou Pinterest) no navegador e confirme que tem sessão iniciada.",
+          "Clique no ícone da extensão na barra do navegador e escolha \"Export\" para guardar o ficheiro cookies.txt.",
+          "Volte ao MediaKit e clique em \"Importar cookies.txt\" selecionando o ficheiro guardado.",
+        ],
+      },
+      {
+        name: "Firefox",
+        steps: [
+          "No Firefox, basta ter sessão iniciada — ou, se preferir cookies.txt, instale o extra \"cookies.txt\" nos Add-ons do Firefox.",
+          "Com o separador do Instagram/Pinterest aberto e autenticado, clique no ícone do extra e guarde o ficheiro cookies.txt.",
+          "Clique em \"Importar cookies.txt\" acima e selecione o ficheiro.",
+        ],
+      },
+    ],
+    emptyUrlError: "Cole o URL de uma publicação ou página para analisar.",
+    noSelectionError: "Selecione pelo menos uma imagem para transferir.",
+    missingOutputDirError: "Escolha uma pasta para guardar as imagens.",
+    stepSelect: "Escolha as imagens e o formato de saída",
+    foundCount: (count: number) =>
+      count === 1 ? "1 imagem encontrada" : `${count} imagens encontradas`,
+    skippedVideos: (count: number) =>
+      count === 1
+        ? "1 vídeo do carrossel foi ignorado"
+        : `${count} vídeos do carrossel foram ignorados`,
+    selectAll: "Selecionar todas",
+    clearSelection: "Limpar",
+    modeLabel: "Como guardar",
+    modeOriginal: "Original",
+    modeOriginalHint: "Mantém o formato e a resolução originais.",
+    modeOptimize: "Comprimir / Otimizar",
+    modeOptimizeHint: "Reduz o tamanho e redimensiona para web ou envio.",
+    presetLabel: "Objetivo rápido",
+    formatLabel: "Formato de saída",
+    maxSizeLabel: "Tamanho máximo (lado maior)",
+    sizeOriginal: "Original (sem redimensionar)",
+    size1920: "1920 px (Full HD)",
+    size1280: "1280 px (Web / envio)",
+    size800: "800 px (Compacto)",
+    outputDirLabel: "Guardar imagens em",
+    chooseOutputDir: "Escolher pasta",
+    downloadSingle: "Transferir 1 imagem",
+    downloadMany: (count: number) => `Transferir ${count} imagens`,
+    queueTitle: "Fila de imagens",
+    queueEmpty: "Cole uma ligação e escolha as imagens para começar.",
+    cardDownloading: "A transferir...",
+    cardFinalizing: "A comprimir...",
+    cardOriginalDetail: (ext: string) => `Original · ${ext.toUpperCase()}`,
+    cardOptimizedDetail: (fmt: string, size: string) =>
+      size === "original"
+        ? `Otimizada · ${fmt.toUpperCase()}`
+        : `Otimizada · ${fmt.toUpperCase()} · ${size}px`,
   },
 };

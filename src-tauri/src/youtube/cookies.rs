@@ -88,9 +88,12 @@ pub fn should_try_next_browser(detail: &str) -> bool {
         || lower.contains("could not find")
         || lower.contains("unknown browser")
         || lower.contains("failed to load cookies")
+        || lower.contains("permission denied")
         || lower.contains("age")
         || lower.contains("private")
+        || lower.contains("401")
         || lower.contains("403")
+        || lower.contains("unauthorized")
 }
 
 fn env_dir(var: &str) -> Option<PathBuf> {

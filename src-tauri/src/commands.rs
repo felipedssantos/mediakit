@@ -3,13 +3,15 @@ use std::sync::Arc;
 use tauri::{AppHandle, Manager, State};
 
 use crate::error::{AppError, AppResult};
+use crate::gallery::{probe as gallery_probe, GalleryManager};
 use crate::manager::JobManager;
 use crate::presets::default_output_path;
 use crate::probe as media_probe;
 use crate::sidecar::{self, SidecarConfig, SidecarStatusReport};
 use crate::types::{
-    AddJobRequest, AddYoutubeDownloadRequest, EncodeOptions, HwCapabilities, Job, MediaInfo,
-    YoutubeDownloadJob, YoutubeDownloadOptions, YoutubeVideo,
+    AddImageDownloadRequest, AddJobRequest, AddYoutubeDownloadRequest, EncodeOptions,
+    GalleryProbeResult, HwCapabilities, ImageDownloadJob, Job, MediaInfo, YoutubeDownloadJob,
+    YoutubeDownloadOptions, YoutubeVideo,
 };
 use crate::worker::ffmpeg::detect_hw_capabilities;
 use crate::youtube::probe as youtube_probe;
@@ -182,4 +184,57 @@ pub async fn get_sidecar_config(app: AppHandle) -> AppResult<SidecarConfig> {
 #[tauri::command]
 pub async fn set_sidecar_config(app: AppHandle, config: SidecarConfig) -> AppResult<SidecarConfig> {
     sidecar::save_sidecar_config(&app, config)
+}
+
+#[tauri::command]
+pub async fn probe_gallery_url(
+    app: AppHandle,
+    url: String,
+    cookies_path: Option<String>,
+) -> AppResult<GalleryProbeResult> {
+    gallery_probe::probe_url(&app, &url, cookies_path.as_deref()).await
+}
+
+#[tauri::command]
+pub async fn add_image_downloads(
+    manager: State<'_, Arc<GalleryManager>>,
+    items: Vec<AddImageDownloadRequest>,
+) -> AppResult<Vec<ImageDownloadJob>> {
+    if let Some(first) = items.first() {
+        std::fs::create_dir_all(&first.output_dir).map_err(|e| {
+            AppError::message(format!("Não foi possível criar a pasta de destino: {e}"))
+        })?;
+    }
+    manager.add_jobs(items)
+}
+
+#[tauri::command]
+pub async fn cancel_image_download(
+    manager: State<'_, Arc<GalleryManager>>,
+    id: String,
+) -> AppResult<ImageDownloadJob> {
+    manager.cancel_job(&id)
+}
+
+#[tauri::command]
+pub async fn retry_image_download(
+    manager: State<'_, Arc<GalleryManager>>,
+    id: String,
+) -> AppResult<ImageDownloadJob> {
+    manager.retry_job(&id)
+}
+
+#[tauri::command]
+pub async fn get_image_downloads(
+    manager: State<'_, Arc<GalleryManager>>,
+) -> AppResult<Vec<ImageDownloadJob>> {
+    Ok(manager.list_jobs())
+}
+
+#[tauri::command]
+pub async fn proxy_image_preview(
+    url: String,
+    headers: Option<std::collections::HashMap<String, String>>,
+) -> AppResult<String> {
+    gallery_probe::proxy_image_preview(&url, headers.unwrap_or_default()).await
 }

@@ -2,6 +2,7 @@ mod commands;
 mod desktop;
 mod error;
 mod features;
+mod gallery;
 mod manager;
 mod presets;
 mod probe;
@@ -16,6 +17,7 @@ mod youtube;
 use std::sync::atomic::Ordering;
 
 use desktop::AppLifecycle;
+use gallery::GalleryManager;
 use manager::JobManager;
 use screenshot::ScreenshotState;
 use tauri::{http, Manager, RunEvent, WindowEvent};
@@ -101,7 +103,8 @@ pub fn run() {
             let handle = app.handle().clone();
             app.manage(AppLifecycle::new());
             app.manage(JobManager::new(handle.clone()));
-            app.manage(YoutubeManager::new(handle));
+            app.manage(YoutubeManager::new(handle.clone()));
+            app.manage(GalleryManager::new(handle));
             app.manage(youtube::cookies::CookieCache::new());
             app.manage(ScreenshotState::new());
 
@@ -178,6 +181,12 @@ pub fn run() {
             commands::repair_sidecars,
             commands::get_sidecar_config,
             commands::set_sidecar_config,
+            commands::probe_gallery_url,
+            commands::add_image_downloads,
+            commands::cancel_image_download,
+            commands::retry_image_download,
+            commands::get_image_downloads,
+            commands::proxy_image_preview,
             screenshot::commands::begin_region_capture,
             screenshot::commands::get_region_session,
             screenshot::commands::commit_snip_capture,

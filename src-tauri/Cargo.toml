@@ -1,6 +1,6 @@
 [package]
 name = "mediakit"
-version = "0.5.0"
+version = "0.6.0"
 description = "Cross-platform desktop app (Windows & Linux) for local video/image compression, conversion, and media downloads"
 authors = ["Felipe Dumont"]
 license = "MIT"

@@ -8,6 +8,7 @@ import {
   FileVideo,
   Home,
   ImageDown,
+  Images,
   Minimize2,
   XCircle,
   Zap,
@@ -67,7 +68,14 @@ function getNavGroups(t: Translations): NavGroup[] {
     },
     {
       title: t.sidebar.groupInternet,
-      items: [{ id: "youtube", label: t.youtube.title, icon: Download }],
+      items: [
+        { id: "youtube", label: t.youtube.title, icon: Download },
+        {
+          id: "image_download",
+          label: t.imageDownload.title,
+          icon: Images,
+        },
+      ],
     },
   ];
   if (SCREENSHOT_ENABLED) {
@@ -99,6 +107,7 @@ export function Sidebar({
     { name: "ffmpeg", ok: true, source: "bundled" as const },
     { name: "ffprobe", ok: true, source: "bundled" as const },
     { name: "yt-dlp", ok: true, source: "bundled" as const },
+    { name: "gallery-dl", ok: true, source: "bundled" as const },
   ];
   const sidecarsAllOk = sidecarReport ? sidecarReport.all_ok : true;
 

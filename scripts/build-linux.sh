@@ -13,7 +13,7 @@ tar -C /src \
   --exclude='./.vitest' \
   -cf - . | tar -C /app -xf -
 
-echo ">>> Downloading Linux sidecars (ffmpeg, ffprobe, yt-dlp)..."
+echo ">>> Downloading Linux sidecars (ffmpeg, ffprobe, yt-dlp, gallery-dl)..."
 curl -fsSL "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz" -o /tmp/ffmpeg.tar.xz
 tar -xJf /tmp/ffmpeg.tar.xz -C /tmp
 FFMPEG_DIR="$(find /tmp -maxdepth 1 -type d -name 'ffmpeg-master-latest-linux64-gpl' | head -n 1)"
@@ -22,9 +22,11 @@ cp "${FFMPEG_DIR}/bin/ffprobe" /app/src-tauri/binaries/ffprobe-x86_64-unknown-li
 rm -rf /tmp/ffmpeg.tar.xz "${FFMPEG_DIR}"
 
 curl -fsSL "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux" -o /app/src-tauri/binaries/yt-dlp-x86_64-unknown-linux-gnu
+curl -fsSL "https://github.com/gdl-org/builds/releases/latest/download/gallery-dl_linux" -o /app/src-tauri/binaries/gallery-dl-x86_64-unknown-linux-gnu
 chmod +x /app/src-tauri/binaries/ffmpeg-x86_64-unknown-linux-gnu \
          /app/src-tauri/binaries/ffprobe-x86_64-unknown-linux-gnu \
-         /app/src-tauri/binaries/yt-dlp-x86_64-unknown-linux-gnu
+         /app/src-tauri/binaries/yt-dlp-x86_64-unknown-linux-gnu \
+         /app/src-tauri/binaries/gallery-dl-x86_64-unknown-linux-gnu
 
 echo ">>> Installing npm dependencies..."
 cd /app

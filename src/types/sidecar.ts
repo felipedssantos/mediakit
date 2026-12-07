@@ -19,6 +19,7 @@ export interface SidecarConfig {
   ffmpeg_path: string | null;
   ffprobe_path: string | null;
   ytdlp_path: string | null;
+  gallerydl_path: string | null;
 }
 
 export interface SidecarRepairProgress {

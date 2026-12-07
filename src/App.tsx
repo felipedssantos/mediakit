@@ -12,6 +12,7 @@ import { useSidecars } from "./hooks/useSidecars";
 import { useThemeSync } from "./hooks/useTheme";
 import { useToast } from "./hooks/useToast";
 import { useUpdater } from "./hooks/useUpdater";
+import { useGalleryJobEvents, useGalleryJobs } from "./hooks/useGalleryJobs";
 import { useYoutubeJobEvents, useYoutubeJobs } from "./hooks/useYoutubeJobs";
 import { getT, useT } from "./hooks/useLocale";
 import { beginRegionCapture, onScreenshotCaptured } from "./lib/api/screenshot";
@@ -24,6 +25,7 @@ import { isVideoCompressPreset, isVideoConvertPreset } from "./lib/presets";
 import { ConverterPage } from "./pages/ConverterPage";
 import { HomePage } from "./pages/HomePage";
 import { ImageConverterPage } from "./pages/ImageConverterPage";
+import { ImageDownloadPage } from "./pages/ImageDownloadPage";
 import { ScreenshotPage } from "./pages/ScreenshotPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { SnipOverlayPage } from "./pages/SnipOverlayPage";
@@ -52,6 +54,7 @@ export default function App() {
   useThemeSync();
   useJobEvents();
   useYoutubeJobEvents();
+  useGalleryJobEvents();
   const t = useT();
 
   const screenTitles: Partial<Record<AppScreen, string>> = {
@@ -60,6 +63,7 @@ export default function App() {
     image_compress: t.imageConverter.compressTitle,
     image_convert: t.imageConverter.convertTitle,
     youtube: t.youtube.title,
+    image_download: t.imageDownload.title,
     screenshot: t.screenshot.title,
     settings: t.settings.title,
   };
@@ -77,6 +81,7 @@ export default function App() {
   const nvenc = useJobs((state) => state.nvenc);
   const gpu = useJobs((state) => state.gpu);
   const youtubeJobs = useYoutubeJobs((state) => state.jobs);
+  const galleryJobs = useGalleryJobs((state) => state.jobs);
 
   const activeCounts = useMemo<Partial<Record<AppScreen, number>>>(() => {
     const active = jobs.filter((job) => isActiveStatus(job.status));
@@ -90,8 +95,10 @@ export default function App() {
       image_convert: active.filter((j) => isImageConvertPreset(j.preset_id))
         .length,
       youtube: youtubeJobs.filter((j) => isActiveStatus(j.status)).length,
+      image_download: galleryJobs.filter((j) => isActiveStatus(j.status))
+        .length,
     };
-  }, [jobs, youtubeJobs]);
+  }, [jobs, youtubeJobs, galleryJobs]);
 
   const totalActiveJobs = useMemo(
     () =>
@@ -186,6 +193,8 @@ export default function App() {
             />
           ) : screen === "youtube" ? (
             <YoutubePage key="youtube" />
+          ) : screen === "image_download" ? (
+            <ImageDownloadPage key="image_download" />
           ) : screen === "screenshot" && SCREENSHOT_ENABLED ? (
             <ScreenshotPage key="screenshot" />
           ) : screen === "settings" ? (

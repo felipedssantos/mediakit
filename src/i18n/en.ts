@@ -134,6 +134,13 @@ export const en: Translations = {
           "Paste online video links to download the full video or just the audio in MP3.",
       },
       {
+        id: "image_download" as const,
+        name: "Download images",
+        tag: "Instagram · Pinterest · Web",
+        detail:
+          "Paste a post or page URL, pick images, and save originals or compressed web-ready files.",
+      },
+      {
         id: "screenshot" as const,
         name: "Screenshot",
         tag: "Quick capture",
@@ -500,6 +507,7 @@ export const en: Translations = {
     ffmpegExeLabel: "ffmpeg path",
     ffprobeExeLabel: "ffprobe path",
     ytdlpExeLabel: "yt-dlp path",
+    gallerydlExeLabel: "gallery-dl path",
     withError: "(with error)",
     restoreDefault: "Restore default",
     problemLabel: "Problem:",
@@ -523,5 +531,83 @@ export const en: Translations = {
     downloading: "Downloading update package",
     installing: "Verifying signature and restarting...",
     dismissLabel: "Dismiss update notice",
+  },
+  imageDownload: {
+    title: "Download images",
+    detail:
+      "Inspect Instagram, Pinterest, social posts, or web pages and download their images.",
+    stepsAriaLabel: "Image download steps",
+    stepLinkLabel: "Link",
+    stepSelectLabel: "Images & format",
+    stepDownloadLabel: "Download",
+    stepLinks: "Paste the page or post URL",
+    pasteClipboard: "Paste link",
+    placeholder: "https://www.instagram.com/p/...",
+    analyzeButton: "Analyze images",
+    analyzingButton: "Analyzing...",
+    cookiesHint:
+      "On Windows, open Chrome/Brave/Edge lock cookies. Use a signed-in Firefox profile or import a cookies.txt file.",
+    cookiesOptional: "Browser cookies (optional: cookies.txt)",
+    cookiesFileLabel: "Cookies",
+    pickCookiesFile: "Import cookies.txt",
+    howToExportCookies: "How to export cookies",
+    cookiesGuideTitle: "How to export cookies.txt from your browser",
+    cookiesGuideClose: "Close",
+    cookiesGuideBrowsers: [
+      {
+        name: "Brave / Chrome / Edge",
+        steps: [
+          "Install the \"Get cookies.txt LOCALLY\" extension from the Chrome Web Store (works on Chrome, Brave, and Edge).",
+          "Open Instagram (or Pinterest) in that browser and make sure you are signed in.",
+          "Click the extension icon in the toolbar and click \"Export\" to save the cookies.txt file.",
+          "Return to MediaKit, click \"Import cookies.txt\", and select the saved file.",
+        ],
+      },
+      {
+        name: "Firefox",
+        steps: [
+          "In Firefox, staying signed in is usually enough — or install the \"cookies.txt\" add-on from Firefox Add-ons.",
+          "With the Instagram/Pinterest tab open and signed in, click the add-on icon and save cookies.txt.",
+          "Click \"Import cookies.txt\" above and choose the saved file.",
+        ],
+      },
+    ],
+    emptyUrlError: "Paste a post or page URL to analyze.",
+    noSelectionError: "Select at least one image to download.",
+    missingOutputDirError: "Choose a folder to save the images.",
+    stepSelect: "Pick images and output format",
+    foundCount: (count: number) =>
+      count === 1 ? "1 image found" : `${count} images found`,
+    skippedVideos: (count: number) =>
+      count === 1
+        ? "1 video in carousel was skipped"
+        : `${count} videos in carousel were skipped`,
+    selectAll: "Select all",
+    clearSelection: "Clear",
+    modeLabel: "Output mode",
+    modeOriginal: "Original",
+    modeOriginalHint: "Keep original format and resolution.",
+    modeOptimize: "Compress / Optimize",
+    modeOptimizeHint: "Shrink file size and resize for web or sharing.",
+    presetLabel: "Quick preset",
+    formatLabel: "Output format",
+    maxSizeLabel: "Max size (longest edge)",
+    sizeOriginal: "Original (no resize)",
+    size1920: "1920 px (Full HD)",
+    size1280: "1280 px (Web / sharing)",
+    size800: "800 px (Compact)",
+    outputDirLabel: "Save images to",
+    chooseOutputDir: "Choose folder",
+    downloadSingle: "Download 1 image",
+    downloadMany: (count: number) => `Download ${count} images`,
+    queueTitle: "Image queue",
+    queueEmpty: "Paste a link and select images to get started.",
+    cardDownloading: "Downloading...",
+    cardFinalizing: "Compressing...",
+    cardOriginalDetail: (ext: string) => `Original · ${ext.toUpperCase()}`,
+    cardOptimizedDetail: (fmt: string, size: string) =>
+      size === "original"
+        ? `Optimized · ${fmt.toUpperCase()}`
+        : `Optimized · ${fmt.toUpperCase()} · ${size}px`,
   },
 };

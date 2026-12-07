@@ -154,3 +154,70 @@ pub struct AddYoutubeDownloadRequest {
     pub output_dir: String,
     pub options: YoutubeDownloadOptions,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GalleryImageItem {
+    pub id: String,
+    pub url: String,
+    pub thumbnail_url: Option<String>,
+    pub filename: String,
+    pub extension: String,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    #[serde(default)]
+    pub http_headers: std::collections::HashMap<String, String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GalleryProbeResult {
+    pub source: String,
+    pub title: String,
+    pub author: Option<String>,
+    pub url: String,
+    pub images: Vec<GalleryImageItem>,
+    pub skipped_videos: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ImageDownloadOptimization {
+    pub mode: String,
+    #[serde(default)]
+    pub preset_id: Option<String>,
+    #[serde(default)]
+    pub image_format: Option<String>,
+    #[serde(default)]
+    pub quality: Option<u32>,
+    #[serde(default)]
+    pub resolution: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ImageDownloadJob {
+    pub id: String,
+    pub image_url: String,
+    pub page_url: String,
+    pub filename: String,
+    pub extension: String,
+    #[serde(default)]
+    pub http_headers: std::collections::HashMap<String, String>,
+    pub output_dir: String,
+    pub output_path: Option<String>,
+    pub optimization: ImageDownloadOptimization,
+    pub status: JobStatus,
+    pub progress: f32,
+    pub speed: Option<String>,
+    pub error: Option<String>,
+    pub created_at: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AddImageDownloadRequest {
+    pub image_url: String,
+    pub page_url: String,
+    pub filename: String,
+    pub extension: String,
+    #[serde(default)]
+    pub http_headers: std::collections::HashMap<String, String>,
+    pub output_dir: String,
+    pub optimization: ImageDownloadOptimization,
+}

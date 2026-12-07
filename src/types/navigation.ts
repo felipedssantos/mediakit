@@ -5,5 +5,6 @@ export type AppScreen =
   | "image_compress"
   | "image_convert"
   | "youtube"
+  | "image_download"
   | "screenshot"
   | "settings";

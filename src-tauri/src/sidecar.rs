@@ -39,6 +39,14 @@ const YTDLP_URL: &str = "https://github.com/yt-dlp/yt-dlp/releases/download/2026
 #[cfg(windows)]
 const YTDLP_SHA256: &str = "f5389d3698ecde4ef06f4e6b1ce0294fe9ac1396228c8990b8d3416d6d177a7d";
 
+#[cfg(windows)]
+const GALLERYDL_VERSION: &str = "2026.12.07";
+#[cfg(windows)]
+const GALLERYDL_URL: &str =
+    "https://github.com/gdl-org/builds/releases/download/2026.12.07/gallery-dl_windows.exe";
+#[cfg(windows)]
+const GALLERYDL_SHA256: &str = "51d940617a67eab75c4b4401d786a9e423652f80759d33f38926c9f168e7079a";
+
 fn bin_filename(name: &str) -> String {
     if cfg!(windows) {
         format!("{name}.exe")
@@ -113,6 +121,7 @@ pub struct SidecarConfig {
     pub ffmpeg_path: Option<String>,
     pub ffprobe_path: Option<String>,
     pub ytdlp_path: Option<String>,
+    pub gallerydl_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -206,6 +215,7 @@ pub fn save_sidecar_config(app: &AppHandle, config: SidecarConfig) -> AppResult<
         ffmpeg_path: normalize_optional_path(config.ffmpeg_path),
         ffprobe_path: normalize_optional_path(config.ffprobe_path),
         ytdlp_path: normalize_optional_path(config.ytdlp_path),
+        gallerydl_path: normalize_optional_path(config.gallerydl_path),
     };
 
     if let Some(path) = config_file_path(app) {
@@ -227,6 +237,7 @@ fn custom_exe_for<'a>(config: &'a SidecarConfig, name: &str) -> Option<&'a str> 
         "ffmpeg" => config.ffmpeg_path.as_deref(),
         "ffprobe" => config.ffprobe_path.as_deref(),
         "yt-dlp" => config.ytdlp_path.as_deref(),
+        "gallery-dl" => config.gallerydl_path.as_deref(),
         _ => None,
     }
 }
@@ -354,12 +365,13 @@ pub fn spawn_sidecar(
         })
 }
 
-/// Checks whether `ffmpeg`, `ffprobe`, and `yt-dlp` are present and executable.
+/// Checks whether `ffmpeg`, `ffprobe`, `yt-dlp`, and `gallery-dl` are present and executable.
 pub async fn check_sidecars(app: &AppHandle) -> SidecarStatusReport {
     let targets: &[(&'static str, &'static str)] = &[
         ("ffmpeg", "-version"),
         ("ffprobe", "-version"),
         ("yt-dlp", "--version"),
+        ("gallery-dl", "--version"),
     ];
 
     let mut handles = Vec::with_capacity(targets.len());
@@ -453,7 +465,7 @@ async fn check_single_sidecar(
             let is_valid = match name {
                 "ffmpeg" => stdout.contains("ffmpeg version"),
                 "ffprobe" => stdout.contains("ffprobe version"),
-                "yt-dlp" => !stdout.trim().is_empty(),
+                "yt-dlp" | "gallery-dl" => !stdout.trim().is_empty(),
                 _ => true,
             };
             if is_valid {
@@ -712,6 +724,7 @@ pub async fn repair_sidecars(
 
     let need_ffmpeg = target_set.iter().any(|n| n == "ffmpeg" || n == "ffprobe");
     let need_ytdlp = target_set.iter().any(|n| n == "yt-dlp");
+    let need_gallerydl = target_set.iter().any(|n| n == "gallery-dl");
 
     if need_ffmpeg {
         let zip_bytes = download_and_verify(
@@ -763,6 +776,34 @@ pub async fn repair_sidecars(
         })
         .await
         .map_err(|e| AppError::message(format!("Falha ao salvar yt-dlp.exe: {e}")))??;
+    }
+
+    if need_gallerydl {
+        let exe_bytes = download_and_verify(
+            app,
+            &client,
+            &format!("gallery-dl {GALLERYDL_VERSION}"),
+            GALLERYDL_URL,
+            GALLERYDL_SHA256,
+        )
+        .await?;
+
+        let target = dest_dir.join("gallery-dl.exe");
+        let tmp = dest_dir.join("gallery-dl.exe.tmp");
+        tauri::async_runtime::spawn_blocking(move || -> AppResult<()> {
+            {
+                let mut file = fs::File::create(&tmp)?;
+                file.write_all(&exe_bytes)?;
+                file.sync_all()?;
+            }
+            if target.exists() {
+                let _ = fs::remove_file(&target);
+            }
+            fs::rename(&tmp, &target)?;
+            Ok(())
+        })
+        .await
+        .map_err(|e| AppError::message(format!("Falha ao salvar gallery-dl.exe: {e}")))??;
     }
 
     invalidate_hw_cache();
@@ -932,6 +973,7 @@ mod tests {
             ffmpeg_path: Some(explicit_exe.to_string_lossy().into_owned()),
             ffprobe_path: None,
             ytdlp_path: None,
+            gallerydl_path: None,
         };
 
         let (src, path) = resolve_from_parts(&config, Some(&repaired_dir), "ffmpeg");
@@ -977,6 +1019,31 @@ mod tests {
         let (src, path) = resolve_from_parts(&config_exe, None, "ffmpeg");
         assert_eq!(src, SidecarSource::Missing);
         assert_eq!(path, Some(invalid_exe));
+
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn sidecar_config_deserializes_without_gallerydl_and_resolves_custom_gallerydl() {
+        let legacy_json = r#"{"custom_dir":null,"ffmpeg_path":null,"ffprobe_path":null,"ytdlp_path":"/usr/bin/yt-dlp"}"#;
+        let parsed: SidecarConfig = serde_json::from_str(legacy_json).unwrap();
+        assert_eq!(parsed.gallerydl_path, None);
+
+        let root = temp_test_dir("gallerydl");
+        let custom_exe = root.join(bin_filename("gallery-dl"));
+        fs::write(&custom_exe, b"gdl").unwrap();
+
+        let config = SidecarConfig {
+            gallerydl_path: Some(custom_exe.to_string_lossy().into_owned()),
+            ..Default::default()
+        };
+        assert_eq!(
+            custom_exe_for(&config, "gallery-dl"),
+            config.gallerydl_path.as_deref()
+        );
+        let (src, path) = resolve_from_parts(&config, None, "gallery-dl");
+        assert_eq!(src, SidecarSource::Custom);
+        assert_eq!(path, Some(custom_exe));
 
         let _ = fs::remove_dir_all(root);
     }

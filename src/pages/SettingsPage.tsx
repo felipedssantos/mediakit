@@ -160,7 +160,8 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
     sidecars.config.custom_dir ||
       sidecars.config.ffmpeg_path ||
       sidecars.config.ffprobe_path ||
-      sidecars.config.ytdlp_path,
+      sidecars.config.ytdlp_path ||
+      sidecars.config.gallerydl_path,
   );
 
   const sourceLabels = {
@@ -176,7 +177,7 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
   }
 
   async function handlePickExe(
-    key: "ffmpeg_path" | "ffprobe_path" | "ytdlp_path",
+    key: "ffmpeg_path" | "ffprobe_path" | "ytdlp_path" | "gallerydl_path",
   ) {
     const file = await pickExecutableFile();
     if (file) await sidecars.saveConfig({ [key]: file });
@@ -195,6 +196,8 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
       await sidecars.saveConfig({ ffprobe_path: null });
     else if (name === "yt-dlp")
       await sidecars.saveConfig({ ytdlp_path: null });
+    else if (name === "gallery-dl")
+      await sidecars.saveConfig({ gallerydl_path: null });
   }
 
   async function handlePickMediaDir() {
@@ -448,6 +451,7 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
                         ["ffmpeg_path", t.sidecars.ffmpegExeLabel],
                         ["ffprobe_path", t.sidecars.ffprobeExeLabel],
                         ["ytdlp_path", t.sidecars.ytdlpExeLabel],
+                        ["gallerydl_path", t.sidecars.gallerydlExeLabel],
                       ] as const
                     ).map(([fieldKey, label]) => {
                       const value = sidecars.config[fieldKey];

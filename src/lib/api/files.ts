@@ -51,6 +51,17 @@ export async function pickExecutableFile(): Promise<string | null> {
   return selected;
 }
 
+/** Opens a file picker dialog for selecting a Netscape cookies.txt file. */
+export async function pickCookiesFile(): Promise<string | null> {
+  const selected = await open({
+    directory: false,
+    multiple: false,
+    filters: [{ name: "Cookies", extensions: ["txt"] }],
+  });
+  if (!selected || Array.isArray(selected)) return null;
+  return selected;
+}
+
 /** Reveals a file or its parent directory in Windows Explorer. */
 export async function revealPath(path: string): Promise<void> {
   const target = path.trim();

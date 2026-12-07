@@ -97,6 +97,26 @@ export function ToolDiagram({ toolId }: ToolDiagramProps) {
     );
   }
 
+  if (toolId === "image_download") {
+    return (
+      <div className="bg-studio-inset flex items-center justify-between rounded-xl border border-line px-3 py-2.5">
+        <div className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1">
+          <Globe size={12} className="text-ink-2" />
+          <span className="mono-num text-[11px] font-medium text-ink-2">
+            URL
+          </span>
+        </div>
+        <PulseTrack />
+        <div className="flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent-soft px-2 py-1 text-accent">
+          <Image size={12} />
+          <span className="mono-num text-[11px] font-semibold">
+            WebP · JPG
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-studio-inset flex items-center justify-between rounded-xl border border-line px-3 py-2.5">
       <div className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1">

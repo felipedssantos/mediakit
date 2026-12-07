@@ -8,6 +8,7 @@ import {
   Download,
   FileVideo,
   ImageDown,
+  Images,
   Layers,
   Lock,
   Minimize2,
@@ -34,6 +35,7 @@ const TOOL_ICONS: Record<
   image_compress: ImageDown,
   image_convert: ArrowLeftRight,
   youtube: Download,
+  image_download: Images,
   screenshot: Camera,
   settings: Settings,
 };
