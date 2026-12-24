@@ -8,8 +8,15 @@ import type {
 } from "../../types/youtube";
 
 /** Probes a video URL with yt-dlp and returns metadata without downloading. */
-export async function probeYoutube(url: string): Promise<YoutubeVideo> {
-  return invoke("probe_youtube", { url });
+export async function probeYoutube(
+  url: string,
+  cookiesPath?: string | null,
+): Promise<YoutubeVideo> {
+  const trimmedCookies = cookiesPath?.trim();
+  return invoke("probe_youtube", {
+    url,
+    ...(trimmedCookies ? { cookiesPath: trimmedCookies } : {}),
+  });
 }
 
 /** Enqueues a yt-dlp download job in the backend download queue. */
@@ -39,6 +46,11 @@ export async function retryYoutubeDownload(
   id: string,
 ): Promise<YoutubeDownloadJob> {
   return invoke("retry_youtube_download", { id });
+}
+
+/** Removes a finished download job from the queue without deleting files. */
+export async function removeYoutubeDownload(id: string): Promise<void> {
+  return invoke("remove_youtube_download", { id });
 }
 
 /** Returns all download jobs currently tracked by the backend. */

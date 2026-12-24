@@ -175,6 +175,7 @@ pub fn run() {
             commands::add_youtube_download,
             commands::cancel_youtube_download,
             commands::retry_youtube_download,
+            commands::remove_youtube_download,
             commands::get_youtube_downloads,
             commands::default_download_dir,
             commands::check_sidecars,

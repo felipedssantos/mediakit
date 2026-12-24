@@ -1,7 +1,7 @@
-import { FolderOpen, RotateCcw, X } from "lucide-react";
+import { ExternalLink, FolderOpen, RotateCcw, X } from "lucide-react";
 
 import { useT } from "../hooks/useLocale";
-import { revealPath } from "../lib/api/files";
+import { openFile, revealPath } from "../lib/api/files";
 import { getBoardStatus } from "../lib/boardStatus";
 import type { JobStatus } from "../types/job";
 import { JobRow, RowAction } from "./JobRow";
@@ -17,8 +17,10 @@ interface JobCardBaseProps {
   speed: string | null;
   error?: string | null;
   revealTarget: string;
+  fileTarget?: string | null;
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
+  onRemove?: (id: string) => void;
 }
 
 export function JobCardBase({
@@ -32,8 +34,10 @@ export function JobCardBase({
   speed,
   error,
   revealTarget,
+  fileTarget,
   onCancel,
   onRetry,
+  onRemove,
 }: JobCardBaseProps) {
   const t = useT();
   const canCancel =
@@ -67,10 +71,26 @@ export function JobCardBase({
             </RowAction>
           )}
           {jobStatus === "completed" && (
-            <RowAction onClick={() => void revealPath(revealTarget)}>
-              <FolderOpen size={12} />
-              {t.common.openFolder}
-            </RowAction>
+            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {fileTarget && (
+                  <RowAction onClick={() => void openFile(fileTarget)}>
+                    <ExternalLink size={12} />
+                    {t.common.openFile}
+                  </RowAction>
+                )}
+                <RowAction onClick={() => void revealPath(revealTarget)}>
+                  <FolderOpen size={12} />
+                  {t.common.openFolder}
+                </RowAction>
+              </div>
+              {onRemove && (
+                <RowAction danger onClick={() => onRemove(id)}>
+                  <X size={12} />
+                  {t.common.remove}
+                </RowAction>
+              )}
+            </div>
           )}
         </>
       }

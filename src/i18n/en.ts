@@ -10,6 +10,8 @@ export const en: Translations = {
     cancel: "Cancel",
     retry: "Try again",
     openFolder: "Open folder",
+    openFile: "Open file",
+    remove: "Remove",
     delete: "Delete",
     copy: "Copy",
     copied: "Copied",
@@ -609,5 +611,67 @@ export const en: Translations = {
       size === "original"
         ? `Optimized · ${fmt.toUpperCase()}`
         : `Optimized · ${fmt.toUpperCase()} · ${size}px`,
+  },
+  backendErrors: {
+    videoUnavailable:
+      "This video is unavailable (private, removed, or restricted).",
+    videoLoginRequired:
+      "This video requires sign-in. Log in on Chrome, Edge, Firefox, or another browser on this computer and try again.",
+    videoBotCheck:
+      "YouTube requested a bot check. Fully close your browser, use a signed-in Firefox profile, or import a cookies.txt file.",
+    videoCookiesDpapi:
+      "The browser locked or encrypted cookies on Windows (DPAPI). Use a signed-in Firefox profile or import a cookies.txt file.",
+    videoCookiesLocked:
+      "Could not read cookies because the browser is still running in the background. Fully close it or import a cookies.txt file.",
+    videoCookiesMissing:
+      "The selected cookies.txt file does not exist.",
+    videoAgeRestricted:
+      "This video requires sign-in or age verification. Log in on your browser and try again.",
+    videoUnsupportedUrl:
+      "This link was not recognized. Check the address or try another site.",
+    videoReadFailed:
+      "Could not read this video. Check the link and try again.",
+    videoReadFailedPrefix: (detail: string) =>
+      `Could not read this video: ${detail}`,
+    videoIsPlaylist:
+      "This link is a playlist. Open a specific video to download.",
+    videoEmptyUrl: "Paste a video link to continue",
+    videoInvalidUrl: "Invalid URL: use an http:// or https:// link",
+    ytdlpInvalidResponse: (detail: string) =>
+      `Invalid response from yt-dlp: ${detail}`,
+    galleryCookiesLocked:
+      "Chrome/Brave/Edge locked or encrypted cookies on Windows. Close the browser, use a signed-in Firefox profile, or import a cookies.txt file.",
+    galleryLoginRequired:
+      "This post requires sign-in/cookies. Use a signed-in Firefox profile or import a cookies.txt file exported from your browser.",
+    galleryNotFound: "Post not found or profile is private.",
+    galleryRateLimit: "Rate limit reached. Wait a moment and try again.",
+    galleryAnalyzeFailed: "Failed to analyze the link.",
+    galleryNoImages: "No images found on this page.",
+    httpClientFailed: (detail: string) =>
+      `Failed to start HTTP client: ${detail}`,
+    galleryPageAccessFailed: (detail: string) =>
+      `Could not access the page: ${detail}`,
+    galleryPageHttpError: (detail: string) =>
+      `The page returned an HTTP error: ${detail}`,
+    galleryPageReadError: (detail: string) =>
+      `Error reading page content: ${detail}`,
+    galleryThumbFailed: (detail: string) =>
+      `Failed to load thumbnail: ${detail}`,
+    galleryThumbHttpError: (detail: string) =>
+      `HTTP error loading thumbnail: ${detail}`,
+    galleryThumbBytesError: (detail: string) =>
+      `Error reading thumbnail bytes: ${detail}`,
+    galleryCreateDirError: (detail: string) =>
+      `Could not create the destination folder: ${detail}`,
+    galleryDownloadHttpError: (detail: string) =>
+      `HTTP error downloading image: ${detail}`,
+    galleryDownloadNetworkError: (detail: string) =>
+      `Network error downloading image: ${detail}`,
+    galleryDownloadReadError: (detail: string) =>
+      `Error reading image from network: ${detail}`,
+    gallerySaveError: (detail: string) => `Error saving image: ${detail}`,
+    galleryTempFileError: (detail: string) =>
+      `Error writing temporary file: ${detail}`,
+    galleryFfmpegError: "Failed to compress image with FFmpeg.",
   },
 };

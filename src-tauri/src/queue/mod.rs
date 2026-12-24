@@ -125,6 +125,25 @@ impl<J: QueueItem> QueueCore<J> {
         self.get(id)
     }
 
+    pub fn remove(&self, id: &str) -> AppResult<()> {
+        let mut jobs = self.jobs.lock();
+        let Some(job) = jobs.get(id) else {
+            return Err(AppError::NotFound(self.not_found_message));
+        };
+        if matches!(
+            job.status(),
+            JobStatus::Queued | JobStatus::Running | JobStatus::Finalizing
+        ) {
+            return Err(AppError::validation(
+                "Só é possível remover itens finalizados da lista",
+            ));
+        }
+        jobs.remove(id);
+        drop(jobs);
+        self.cancelled.lock().remove(id);
+        Ok(())
+    }
+
     pub fn is_cancelled(&self, id: &str) -> bool {
         self.cancelled.lock().contains(id)
     }
@@ -230,6 +249,13 @@ impl<J: QueueItem> JobQueue<J> {
         self.emit_jobs();
         self.spawn_pending();
         Ok(job)
+    }
+
+    pub fn remove_job(&self, id: &str) -> AppResult<()> {
+        self.core.remove(id)?;
+        self.take_child(id);
+        self.emit_jobs();
+        Ok(())
     }
 
     pub fn set_max_concurrency(self: &Arc<Self>, value: usize) {
@@ -415,5 +441,19 @@ mod tests {
         assert_eq!(retried.progress, 0.0);
         assert!(retried.error.is_none());
         assert!(!queue.is_cancelled("j1"));
+    }
+
+    #[test]
+    fn remove_deletes_finished_jobs_only() {
+        let queue = QueueCore::new(1, "not found", "cannot retry");
+        queue.insert_batch(vec![make_job("j1", 10), make_job("j2", 20)]);
+
+        assert!(queue.remove("j1").is_err());
+
+        queue.complete("j1", JobStatus::Completed, None);
+        queue.remove("j1").unwrap();
+        assert!(queue.get("j1").is_err());
+        assert!(queue.remove("missing").is_err());
+        assert_eq!(queue.list().len(), 1);
     }
 }

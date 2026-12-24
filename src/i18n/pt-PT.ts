@@ -10,6 +10,8 @@ export const ptPT: Translations = {
     cancel: "Cancelar",
     retry: "Tentar novamente",
     openFolder: "Abrir pasta",
+    openFile: "Abrir ficheiro",
+    remove: "Remover",
     delete: "Eliminar",
     copy: "Copiar",
     copied: "Copiado",
@@ -617,5 +619,69 @@ export const ptPT: Translations = {
       size === "original"
         ? `Otimizada · ${fmt.toUpperCase()}`
         : `Otimizada · ${fmt.toUpperCase()} · ${size}px`,
+  },
+  backendErrors: {
+    videoUnavailable:
+      "Este vídeo não está disponível (privado, removido ou restrito).",
+    videoLoginRequired:
+      "Este vídeo exige início de sessão. Inicie sessão no Chrome, Edge, Firefox ou outro navegador neste computador e tente novamente.",
+    videoBotCheck:
+      "O YouTube pediu verificação anti-bot. Feche totalmente o navegador, use o Firefox com sessão iniciada ou importe um ficheiro cookies.txt.",
+    videoCookiesDpapi:
+      "O navegador bloqueou ou encriptou os cookies no Windows (DPAPI). Use o Firefox com sessão iniciada ou importe um ficheiro cookies.txt.",
+    videoCookiesLocked:
+      "Não foi possível ler os cookies porque o navegador está aberto em segundo plano. Feche-o completamente ou importe um ficheiro cookies.txt.",
+    videoCookiesMissing:
+      "O ficheiro cookies.txt selecionado não existe.",
+    videoAgeRestricted:
+      "Este vídeo exige início de sessão ou confirmação de idade. Inicie sessão no navegador e tente novamente.",
+    videoUnsupportedUrl:
+      "Esta ligação não foi reconhecida. Verifique o endereço ou tente outro site.",
+    videoReadFailed:
+      "Não foi possível ler este vídeo. Verifique a ligação e tente novamente.",
+    videoReadFailedPrefix: (detail: string) =>
+      `Não foi possível ler este vídeo: ${detail}`,
+    videoIsPlaylist:
+      "Esta ligação é uma playlist. Abra um vídeo específico para transferir.",
+    videoEmptyUrl: "Cole uma ligação de vídeo para continuar",
+    videoInvalidUrl: "URL inválida: utilize uma ligação http:// ou https://",
+    ytdlpInvalidResponse: (detail: string) =>
+      `Resposta inválida do yt-dlp: ${detail}`,
+    galleryCookiesLocked:
+      "O Chrome/Brave/Edge bloqueou ou encriptou os cookies no Windows. Feche o navegador, utilize o Firefox com sessão iniciada, ou selecione um ficheiro cookies.txt.",
+    galleryLoginRequired:
+      "Esta publicação exige início de sessão/cookies. Utilize o Firefox com sessão iniciada ou selecione um ficheiro cookies.txt exportado do navegador.",
+    galleryNotFound: "Publicação não encontrada ou perfil privado.",
+    galleryRateLimit:
+      "Limite de pedidos atingido. Aguarde alguns instantes e tente novamente.",
+    galleryAnalyzeFailed: "Falha ao analisar a ligação.",
+    galleryNoImages: "Nenhuma imagem encontrada nesta página.",
+    httpClientFailed: (detail: string) =>
+      `Erro ao iniciar cliente HTTP: ${detail}`,
+    galleryPageAccessFailed: (detail: string) =>
+      `Não foi possível aceder à página: ${detail}`,
+    galleryPageHttpError: (detail: string) =>
+      `A página devolveu erro HTTP: ${detail}`,
+    galleryPageReadError: (detail: string) =>
+      `Erro ao ler o conteúdo da página: ${detail}`,
+    galleryThumbFailed: (detail: string) =>
+      `Falha ao carregar a miniatura: ${detail}`,
+    galleryThumbHttpError: (detail: string) =>
+      `Erro HTTP na miniatura: ${detail}`,
+    galleryThumbBytesError: (detail: string) =>
+      `Erro ao ler bytes da miniatura: ${detail}`,
+    galleryCreateDirError: (detail: string) =>
+      `Não foi possível criar a pasta de destino: ${detail}`,
+    galleryDownloadHttpError: (detail: string) =>
+      `Erro HTTP ao transferir a imagem: ${detail}`,
+    galleryDownloadNetworkError: (detail: string) =>
+      `Falha de rede ao transferir a imagem: ${detail}`,
+    galleryDownloadReadError: (detail: string) =>
+      `Erro ao ler a imagem da rede: ${detail}`,
+    gallerySaveError: (detail: string) =>
+      `Erro ao guardar a imagem: ${detail}`,
+    galleryTempFileError: (detail: string) =>
+      `Erro ao gravar o ficheiro temporário: ${detail}`,
+    galleryFfmpegError: "Falha ao comprimir a imagem com FFmpeg.",
   },
 };

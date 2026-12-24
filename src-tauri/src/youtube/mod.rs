@@ -140,12 +140,32 @@ fn clean_track_label(raw_note: &str, language: &str) -> String {
     }
 }
 
-/// Extracts unique available video heights (in pixels) from `yt-dlp` formats, sorted descending.
+/// Parses a video quality preset like `"2160p"` or `"720p"` into its height in pixels (`1..=16384`).
+pub(crate) fn parse_quality_height(quality: &str) -> Option<u32> {
+    let digits = quality.trim().strip_suffix('p')?;
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    digits
+        .parse::<u32>()
+        .ok()
+        .filter(|&h| (1..=16384).contains(&h))
+}
+
+/// Extracts unique downloadable video heights (in pixels) from `yt-dlp` formats, sorted descending.
 pub(crate) fn extract_available_heights(formats: &[Value]) -> Vec<u32> {
     let mut heights = BTreeSet::new();
     for fmt in formats {
         let vcodec = fmt.get("vcodec").and_then(Value::as_str).unwrap_or("");
         if vcodec == "none" {
+            continue;
+        }
+        let ext = fmt.get("ext").and_then(Value::as_str).unwrap_or("");
+        let protocol = fmt.get("protocol").and_then(Value::as_str).unwrap_or("");
+        if ext.eq_ignore_ascii_case("mhtml") || protocol.eq_ignore_ascii_case("mhtml") {
+            continue;
+        }
+        if fmt.get("has_drm").and_then(Value::as_bool) == Some(true) {
             continue;
         }
         if let Some(h) = fmt

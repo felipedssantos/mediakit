@@ -13,6 +13,7 @@ dist-linux
 dist-ssr
 instalador
 .vitest
+.spannercg/
 *.local
 docs/superpowers/
 media/out/*.mp4
