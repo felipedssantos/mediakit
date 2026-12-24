@@ -2,6 +2,7 @@ import { Check, CheckCircle2, Download, Languages, Loader2, X } from "lucide-rea
 import type { CSSProperties } from "react";
 
 import type { PendingYoutube } from "../../hooks/useYoutubeForm";
+import { translateBackendError } from "../../i18n/backendErrors";
 import { useT } from "../../hooks/useLocale";
 import { formatDuration } from "../../lib/presets";
 import { StepHeader } from "../StepHeader";
@@ -112,7 +113,7 @@ export function PendingLinksList({
                     </>
                   ) : item.error ? (
                     <p className="mt-1 text-xs leading-5 text-danger">
-                      {item.error}
+                      {translateBackendError(item.error, t)}
                     </p>
                   ) : (
                     <p className="mono-num mt-1 truncate text-xs text-ink-2">

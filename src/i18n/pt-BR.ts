@@ -8,6 +8,8 @@ export const ptBR = {
     cancel: "Cancelar",
     retry: "Tentar de novo",
     openFolder: "Abrir pasta",
+    openFile: "Abrir arquivo",
+    remove: "Remover",
     delete: "Excluir",
     copy: "Copiar",
     copied: "Copiado",
@@ -610,6 +612,69 @@ export const ptBR = {
       size === "original"
         ? `Otimizada · ${fmt.toUpperCase()}`
         : `Otimizada · ${fmt.toUpperCase()} · ${size}px`,
+  },
+  backendErrors: {
+    videoUnavailable:
+      "Este vídeo não está disponível (privado, removido ou restrito).",
+    videoBotCheck:
+      "O YouTube pediu verificação anti-bot. Feche totalmente o navegador, use o Firefox logado ou importe um arquivo cookies.txt.",
+    videoCookiesDpapi:
+      "O navegador bloqueou ou criptografou os cookies no Windows (DPAPI). Use o Firefox logado ou importe um arquivo cookies.txt.",
+    videoCookiesLocked:
+      "Não foi possível ler os cookies porque o navegador está aberto em segundo plano. Feche-o completamente ou importe um arquivo cookies.txt.",
+    videoCookiesMissing:
+      "O arquivo cookies.txt selecionado não existe.",
+    videoLoginRequired:
+      "Este vídeo exige login. Entre na conta no Chrome, Edge, Firefox ou outro navegador neste computador e tente de novo.",
+    videoAgeRestricted:
+      "Este vídeo exige login ou confirmação de idade. Entre na conta no navegador e tente de novo.",
+    videoUnsupportedUrl:
+      "Este link não foi reconhecido. Confira o endereço ou tente outro site.",
+    videoReadFailed:
+      "Não foi possível ler este vídeo. Confira o link e tente de novo.",
+    videoReadFailedPrefix: (detail: string) =>
+      `Não foi possível ler este vídeo: ${detail}`,
+    videoIsPlaylist:
+      "Este link é uma playlist. Abra um vídeo específico para baixar.",
+    videoEmptyUrl: "Cole um link de vídeo para continuar",
+    videoInvalidUrl: "URL inválida: use um link http:// ou https://",
+    ytdlpInvalidResponse: (detail: string) =>
+      `Resposta inválida do yt-dlp: ${detail}`,
+    galleryCookiesLocked:
+      "O Chrome/Brave/Edge bloqueou ou criptografou os cookies no Windows. Feche o navegador, use o Firefox logado, ou selecione um arquivo cookies.txt.",
+    galleryLoginRequired:
+      "Este post exige login/cookies. Use o Firefox logado na conta ou selecione um arquivo cookies.txt exportado do navegador.",
+    galleryNotFound: "Post não encontrado ou perfil privado.",
+    galleryRateLimit:
+      "Limite de requisições atingido. Aguarde alguns instantes e tente novamente.",
+    galleryAnalyzeFailed: "Falha ao analisar o link.",
+    galleryNoImages: "Nenhuma imagem encontrada nesta página.",
+    httpClientFailed: (detail: string) =>
+      `Erro ao iniciar cliente HTTP: ${detail}`,
+    galleryPageAccessFailed: (detail: string) =>
+      `Não foi possível acessar a página: ${detail}`,
+    galleryPageHttpError: (detail: string) =>
+      `A página retornou erro HTTP: ${detail}`,
+    galleryPageReadError: (detail: string) =>
+      `Erro ao ler conteúdo da página: ${detail}`,
+    galleryThumbFailed: (detail: string) =>
+      `Falha ao carregar miniatura: ${detail}`,
+    galleryThumbHttpError: (detail: string) =>
+      `Erro HTTP na miniatura: ${detail}`,
+    galleryThumbBytesError: (detail: string) =>
+      `Erro ao ler bytes da miniatura: ${detail}`,
+    galleryCreateDirError: (detail: string) =>
+      `Não foi possível criar a pasta de destino: ${detail}`,
+    galleryDownloadHttpError: (detail: string) =>
+      `Erro HTTP ao baixar imagem: ${detail}`,
+    galleryDownloadNetworkError: (detail: string) =>
+      `Falha de rede ao baixar imagem: ${detail}`,
+    galleryDownloadReadError: (detail: string) =>
+      `Erro ao ler imagem da rede: ${detail}`,
+    gallerySaveError: (detail: string) => `Erro ao salvar imagem: ${detail}`,
+    galleryTempFileError: (detail: string) =>
+      `Erro ao gravar arquivo temporário: ${detail}`,
+    galleryFfmpegError: "Falha ao comprimir imagem com FFmpeg.",
   },
 };
 

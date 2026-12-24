@@ -12,7 +12,7 @@ use crate::queue::JobQueue;
 use crate::sidecar::{resolve_sidecar_path, run_output, spawn_sidecar, stream_lines};
 use crate::types::{JobStatus, YoutubeDownloadJob};
 use crate::youtube::cookies::CookieCache;
-use crate::youtube::extract_dubbing_audio_choices;
+use crate::youtube::{extract_dubbing_audio_choices, parse_quality_height};
 use crate::youtube::probe::humanize_ytdlp_error;
 
 /// Executes a `yt-dlp` download job, streaming progress, post-processing state, and cancellation.
@@ -60,7 +60,17 @@ pub async fn run_download(
         output_template,
     ];
 
-    let preferred_browser = app.state::<CookieCache>().preferred();
+    let explicit_cookies = job
+        .options
+        .cookies_path
+        .as_deref()
+        .map(str::trim)
+        .filter(|p| !p.is_empty());
+    let preferred_browser = if explicit_cookies.is_some() {
+        None
+    } else {
+        app.state::<CookieCache>().preferred()
+    };
     let dubbing_audio_ids = if job.options.mode == "video"
         && job.options.all_audio_tracks
         && is_youtube_url(&job.url)
@@ -69,6 +79,7 @@ pub async fn run_download(
             &app,
             job.url.trim(),
             preferred_browser.as_deref(),
+            explicit_cookies,
             job.options.selected_audio_languages.as_deref(),
         )
         .await
@@ -110,7 +121,10 @@ pub async fn run_download(
         ]);
     }
 
-    if let Some(browser) = preferred_browser {
+    if let Some(cookies_path) = explicit_cookies {
+        args.push("--cookies".into());
+        args.push(cookies_path.to_string());
+    } else if let Some(browser) = preferred_browser {
         args.push("--cookies-from-browser".into());
         args.push(browser);
     }
@@ -232,6 +246,7 @@ async fn probe_dubbing_audio_ids(
     app: &AppHandle,
     url: &str,
     browser: Option<&str>,
+    cookies_path: Option<&str>,
     selected_languages: Option<&[String]>,
 ) -> Vec<String> {
     let mut args = vec![
@@ -240,7 +255,10 @@ async fn probe_dubbing_audio_ids(
         "--no-playlist".into(),
         "--skip-download".into(),
     ];
-    if let Some(name) = browser {
+    if let Some(path) = cookies_path {
+        args.push("--cookies".into());
+        args.push(path.to_string());
+    } else if let Some(name) = browser {
         args.push("--cookies-from-browser".into());
         args.push(name.to_string());
     }
@@ -281,33 +299,21 @@ fn select_dubbing_audio_format_ids(
     }
 }
 
-fn parse_quality_height(quality: &str) -> Option<u32> {
-    quality
-        .trim()
-        .strip_suffix('p')?
-        .parse::<u32>()
-        .ok()
-        .filter(|&h| h > 0)
-}
-
 fn multi_audio_format_selector(quality: &str, audio_ids: &[String]) -> String {
     let audio_chain = audio_ids.join("+");
     match parse_quality_height(quality) {
-        Some(h) => format!(
-            "bv*[height<={h}][ext=mp4]+{audio_chain}/bv*[height<={h}]+{audio_chain}/b[height<={h}]/b"
-        ),
-        None => format!("bv*[ext=mp4]+{audio_chain}/bv*+{audio_chain}/b"),
+        Some(h) => format!("bv*[height<={h}]+{audio_chain}/b[height<={h}]/b"),
+        None => format!("bv*+{audio_chain}/b"),
     }
 }
 
 fn format_selector(quality: &str) -> String {
-    // Prefers MP4 + M4A for fast remuxing, falling back to the site's best stream
-    // when H.264/MP4 is unavailable (HLS, WebM, etc.).
+    // Let `-S res,ext:mp4:m4a` pick the requested resolution first and only
+    // prefer MP4/M4A as a tie-breaker; filtering `[ext=mp4]` in the first
+    // branch silently downgrades VP9/AV1 4K/2.5K videos to 1080p H.264.
     match parse_quality_height(quality) {
-        Some(h) => format!(
-            "bv*[height<={h}][ext=mp4]+ba[ext=m4a]/b[height<={h}][ext=mp4]/bv*[height<={h}]+ba/b[height<={h}]/b"
-        ),
-        None => "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b".into(),
+        Some(h) => format!("bv*[height<={h}]+ba/b[height<={h}]/b"),
+        None => "bv*+ba/b".into(),
     }
 }
 
@@ -384,11 +390,11 @@ mod tests {
         let ids = vec!["140-1".to_string(), "140-0".to_string()];
         assert_eq!(
             multi_audio_format_selector("1080p", &ids),
-            "bv*[height<=1080][ext=mp4]+140-1+140-0/bv*[height<=1080]+140-1+140-0/b[height<=1080]/b"
+            "bv*[height<=1080]+140-1+140-0/b[height<=1080]/b"
         );
         assert_eq!(
             multi_audio_format_selector("2160p", &ids),
-            "bv*[height<=2160][ext=mp4]+140-1+140-0/bv*[height<=2160]+140-1+140-0/b[height<=2160]/b"
+            "bv*[height<=2160]+140-1+140-0/b[height<=2160]/b"
         );
     }
 
@@ -396,11 +402,8 @@ mod tests {
     fn builds_dynamic_format_selector() {
         assert_eq!(
             format_selector("1440p"),
-            "bv*[height<=1440][ext=mp4]+ba[ext=m4a]/b[height<=1440][ext=mp4]/bv*[height<=1440]+ba/b[height<=1440]/b"
+            "bv*[height<=1440]+ba/b[height<=1440]/b"
         );
-        assert_eq!(
-            format_selector("best"),
-            "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b"
-        );
+        assert_eq!(format_selector("best"), "bv*+ba/b");
     }
 }

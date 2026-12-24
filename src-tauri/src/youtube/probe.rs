@@ -6,14 +6,31 @@ use crate::sidecar::run_output;
 use crate::types::YoutubeVideo;
 use crate::youtube::cookies::{self, CookieCache};
 
-/// Probes a media URL via `yt-dlp`, cycling through cached/installed browser cookies when needed.
-pub async fn probe_url(app: &AppHandle, url: &str) -> AppResult<YoutubeVideo> {
+/// Probes a media URL via `yt-dlp`, using an explicit `cookies.txt` file when provided
+/// or cycling through cached/installed browser cookies otherwise.
+pub async fn probe_url(
+    app: &AppHandle,
+    url: &str,
+    cookies_path: Option<&str>,
+) -> AppResult<YoutubeVideo> {
     let url = crate::youtube::validate_media_url(url)?;
+
+    let explicit_cookies = cookies_path.map(str::trim).filter(|p| !p.is_empty());
+    if let Some(path) = explicit_cookies {
+        if !std::path::Path::new(path).is_file() {
+            return Err(AppError::validation(
+                "O arquivo cookies.txt selecionado não existe.",
+            ));
+        }
+        return probe_once(app, url, None, Some(path))
+            .await
+            .map_err(|detail| AppError::message(humanize_ytdlp_error(&detail)));
+    }
 
     let cache = app.state::<CookieCache>();
     let mut last_detail = String::new();
     for browser in cache.attempts() {
-        match probe_once(app, url, browser.as_deref()).await {
+        match probe_once(app, url, browser.as_deref(), None).await {
             Ok(video) => {
                 cache.remember(browser);
                 return Ok(video);
@@ -34,6 +51,7 @@ async fn probe_once(
     app: &AppHandle,
     url: &str,
     browser: Option<&str>,
+    cookies_path: Option<&str>,
 ) -> Result<YoutubeVideo, String> {
     let mut args = vec![
         "-J".into(),
@@ -41,7 +59,10 @@ async fn probe_once(
         "--no-playlist".into(),
         "--skip-download".into(),
     ];
-    if let Some(name) = browser {
+    if let Some(path) = cookies_path {
+        args.push("--cookies".into());
+        args.push(path.to_string());
+    } else if let Some(name) = browser {
         args.push("--cookies-from-browser".into());
         args.push(name.to_string());
     }
@@ -172,11 +193,19 @@ pub fn humanize_ytdlp_error(detail: &str) -> String {
     let lower = detail.to_lowercase();
     if lower.contains("video unavailable") || lower.contains("private video") {
         "Este vídeo não está disponível (privado, removido ou restrito).".into()
+    } else if lower.contains("not a bot")
+        || lower.contains("confirm you're not")
+        || lower.contains("confirm you’re not")
+    {
+        "O YouTube pediu verificação anti-bot. Feche totalmente o navegador, use o Firefox logado ou importe um arquivo cookies.txt.".into()
+    } else if lower.contains("dpapi") || lower.contains("failed to decrypt") {
+        "O navegador bloqueou ou criptografou os cookies no Windows (DPAPI). Use o Firefox logado ou importe um arquivo cookies.txt.".into()
+    } else if lower.contains("could not copy") {
+        "Não foi possível ler os cookies porque o navegador está aberto em segundo plano. Feche-o completamente ou importe um arquivo cookies.txt.".into()
     } else if lower.contains("sign in")
         || lower.contains("login required")
         || lower.contains("cookies")
         || lower.contains("failed to load cookies")
-        || lower.contains("could not copy")
     {
         "Este vídeo exige login. Entre na conta no Chrome, Edge, Firefox ou outro navegador neste computador e tente de novo.".into()
     } else if lower.contains("age") {
@@ -186,11 +215,27 @@ pub fn humanize_ytdlp_error(detail: &str) -> String {
     } else if detail.trim().is_empty() {
         "Não foi possível ler este vídeo. Confira o link e tente de novo.".into()
     } else {
-        let first = detail
+        let relevant = detail
             .lines()
-            .find(|line| !line.trim().is_empty())
-            .unwrap_or(detail);
-        format!("Não foi possível ler este vídeo: {}", first.trim())
+            .rev()
+            .map(str::trim)
+            .find(|line| line.to_ascii_lowercase().contains("error:"))
+            .or_else(|| {
+                detail
+                    .lines()
+                    .rev()
+                    .map(str::trim)
+                    .find(|line| !line.is_empty() && !line.starts_with("[download]"))
+            })
+            .or_else(|| {
+                detail
+                    .lines()
+                    .rev()
+                    .map(str::trim)
+                    .find(|line| !line.is_empty())
+            })
+            .unwrap_or(detail.trim());
+        format!("Não foi possível ler este vídeo: {relevant}")
     }
 }
 
@@ -245,10 +290,43 @@ mod tests {
     }
 
     #[test]
+    fn filters_drm_and_mhtml_storyboards_from_heights() {
+        let video = parse_video(json!({
+            "id": "drm",
+            "title": "Filtered Demo",
+            "formats": [
+                {"vcodec": "vp9", "ext": "webm", "protocol": "https", "has_drm": true, "height": 2160},
+                {"vcodec": "images", "ext": "mhtml", "protocol": "https", "height": 1440},
+                {"vcodec": "images", "ext": "jpg", "protocol": "mhtml", "height": 360},
+                {"vcodec": "avc1", "ext": "mp4", "protocol": "https", "has_drm": false, "height": 1080}
+            ]
+        }))
+        .unwrap();
+
+        assert_eq!(video.available_heights, vec![1080]);
+    }
+
+    #[test]
     fn humanizes_common_ytdlp_errors() {
         assert!(
-            humanize_ytdlp_error("ERROR: Sign in to confirm you're not a bot").contains("login")
+            humanize_ytdlp_error("ERROR: Sign in to confirm you're not a bot")
+                .contains("anti-bot")
+        );
+        assert!(
+            humanize_ytdlp_error("ERROR: Failed to decrypt with DPAPI").contains("DPAPI")
+        );
+        assert!(
+            humanize_ytdlp_error("ERROR: Could not copy Chrome cookie database")
+                .contains("segundo plano")
+        );
+        assert!(
+            humanize_ytdlp_error("ERROR: Login required to view this video").contains("login")
         );
         assert!(humanize_ytdlp_error("ERROR: Video unavailable").contains("não está disponível"));
+        let mixed_tail = "[download] 0.0% of 2.18GiB at 2.44MiB/s ETA 15:14\nERROR: Did not get any data blocks";
+        assert_eq!(
+            humanize_ytdlp_error(mixed_tail),
+            "Não foi possível ler este vídeo: ERROR: Did not get any data blocks"
+        );
     }
 }

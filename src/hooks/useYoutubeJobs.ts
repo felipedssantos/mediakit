@@ -3,6 +3,7 @@ import {
   cancelYoutubeDownload,
   getYoutubeDownloads,
   onYoutubeJobsChanged,
+  removeYoutubeDownload,
   retryYoutubeDownload,
 } from "../lib/api/youtube";
 import type {
@@ -26,6 +27,7 @@ interface YoutubeJobsExtra {
   hydrate: () => Promise<void>;
   enqueue: (params: EnqueueYoutubeItem) => Promise<void>;
   enqueueMany: (items: EnqueueYoutubeItem[]) => Promise<void>;
+  remove: (id: string) => Promise<void>;
 }
 
 export const useYoutubeJobs = createJobQueueStore<
@@ -59,6 +61,17 @@ export const useYoutubeJobs = createJobQueueStore<
         set({ error: formatErrorMessage(error) });
         throw error;
       }
+    }
+  },
+  remove: async (id) => {
+    set({ error: null });
+    try {
+      await removeYoutubeDownload(id);
+      set((state) => ({
+        jobs: state.jobs.filter((job) => job.id !== id),
+      }));
+    } catch (error) {
+      set({ error: formatErrorMessage(error) });
     }
   },
 }));

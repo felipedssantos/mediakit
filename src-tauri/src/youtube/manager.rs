@@ -115,13 +115,18 @@ impl YoutubeManager {
     pub fn retry_job(&self, id: &str) -> AppResult<YoutubeDownloadJob> {
         self.queue.retry_job(id)
     }
+
+    pub fn remove_job(&self, id: &str) -> AppResult<()> {
+        self.queue.remove_job(id)
+    }
 }
 
 fn validate_download_options(options: &crate::types::YoutubeDownloadOptions) -> AppResult<()> {
     if !matches!(options.mode.as_str(), "video" | "audio") {
         return Err(AppError::validation("Modo de download inválido"));
     }
-    if !matches!(options.quality.as_str(), "best" | "1080p" | "720p" | "480p") {
+    let quality = options.quality.as_str();
+    if quality != "best" && crate::youtube::parse_quality_height(quality).is_none() {
         return Err(AppError::validation("Qualidade de vídeo inválida"));
     }
     if !matches!(options.audio_format.as_str(), "m4a" | "mp3") {
@@ -155,6 +160,7 @@ mod tests {
             audio_format: "m4a".into(),
             all_audio_tracks: true,
             selected_audio_languages: Some(vec!["en".into(), "pt".into()]),
+            cookies_path: None,
         };
         assert!(validate_download_options(&ok).is_ok());
 
@@ -164,7 +170,30 @@ mod tests {
             audio_format: "--exec".into(),
             all_audio_tracks: false,
             selected_audio_languages: None,
+            cookies_path: None,
         };
         assert!(validate_download_options(&bad).is_err());
+
+        for valid_quality in ["best", "2160p", "1440p", "1080p", "360p"] {
+            let opts = YoutubeDownloadOptions {
+                quality: valid_quality.into(),
+                ..ok.clone()
+            };
+            assert!(
+                validate_download_options(&opts).is_ok(),
+                "expected quality {valid_quality} to be valid"
+            );
+        }
+
+        for invalid_quality in ["0p", "4k", "--exec", "", "20000p", "+1080p"] {
+            let opts = YoutubeDownloadOptions {
+                quality: invalid_quality.into(),
+                ..ok.clone()
+            };
+            assert!(
+                validate_download_options(&opts).is_err(),
+                "expected quality {invalid_quality} to be invalid"
+            );
+        }
     }
 }

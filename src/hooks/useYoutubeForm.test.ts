@@ -16,6 +16,7 @@ vi.mock("../lib/api/youtube", async (importOriginal) => {
 
 vi.mock("../lib/api/files", () => ({
   pickOutputDirectory: vi.fn().mockResolvedValue(null),
+  pickCookiesFile: vi.fn().mockResolvedValue(null),
 }));
 
 describe("useYoutubeForm auto-probe", () => {
@@ -52,6 +53,7 @@ describe("useYoutubeForm auto-probe", () => {
     expect(probeYoutubeMock).toHaveBeenCalledTimes(1);
     expect(probeYoutubeMock).toHaveBeenCalledWith(
       "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      null,
     );
     expect(result.current.readyItems).toHaveLength(1);
   });

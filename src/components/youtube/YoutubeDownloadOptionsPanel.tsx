@@ -11,6 +11,7 @@ import { OutputDirField } from "../settings/OutputDirField";
 interface YoutubeDownloadOptionsPanelProps {
   mode: "video" | "audio";
   quality: YoutubeDownloadOptions["quality"];
+  qualityDisabled?: boolean;
   availableHeights: number[];
   audioFormat: YoutubeDownloadOptions["audio_format"];
   allAudioTracks: boolean;
@@ -25,6 +26,7 @@ interface YoutubeDownloadOptionsPanelProps {
 export function YoutubeDownloadOptionsPanel({
   mode,
   quality,
+  qualityDisabled = false,
   availableHeights,
   audioFormat,
   allAudioTracks,
@@ -117,6 +119,7 @@ export function YoutubeDownloadOptionsPanel({
               value={quality}
               onChange={onQualityChange}
               hint={t.youtube.videoQualityHint}
+              disabled={qualityDisabled}
               options={qualityOptions}
             />
           ) : (

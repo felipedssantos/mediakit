@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { getT } from "./useLocale";
-import { pickOutputDirectory } from "../lib/api/files";
+import { pickCookiesFile, pickOutputDirectory } from "../lib/api/files";
 import { defaultDownloadDir, probeYoutube } from "../lib/api/youtube";
 import {
   collectAvailableHeights,
@@ -45,6 +45,7 @@ export function useYoutubeForm() {
   const [allAudioTracks, setAllAudioTracks] = useState<boolean>(
     appSettings.youtubeAllAudioTracks,
   );
+  const [cookiesPath, setCookiesPath] = useState<string | null>(null);
 
   const probedUrlsRef = useRef<Set<string>>(new Set());
 
@@ -107,7 +108,7 @@ export function useYoutubeForm() {
 
     for (const url of urls) {
       try {
-        const video = await probeYoutube(url);
+        const video = await probeYoutube(url, cookiesPath);
         setPending((items) =>
           items.map((item) =>
             item.url === url
@@ -128,7 +129,7 @@ export function useYoutubeForm() {
     }
 
     setProbing(false);
-  }, []);
+  }, [cookiesPath]);
 
   useEffect(() => {
     const urls = parseYoutubeUrls(urlText);
@@ -153,6 +154,11 @@ export function useYoutubeForm() {
   async function handlePickFolder() {
     const directory = await pickOutputDirectory();
     if (directory) setOutputDir(directory);
+  }
+
+  async function handlePickCookiesFile() {
+    const file = await pickCookiesFile();
+    if (file) setCookiesPath(file);
   }
 
   function toggleAudioLanguage(url: string, language: string) {
@@ -214,6 +220,7 @@ export function useYoutubeForm() {
       quality: effectiveQuality,
       audio_format: audioFormat,
       all_audio_tracks: allAudioTracks,
+      cookies_path: cookiesPath?.trim() || undefined,
     };
 
     setBusy(true);
@@ -255,6 +262,8 @@ export function useYoutubeForm() {
     busy,
     error,
     outputDir,
+    cookiesPath,
+    setCookiesPath,
     mode,
     setMode,
     quality: effectiveQuality,
@@ -270,6 +279,7 @@ export function useYoutubeForm() {
     removePending,
     handleProbe,
     handlePickFolder,
+    handlePickCookiesFile,
     handleDownload,
   };
 }

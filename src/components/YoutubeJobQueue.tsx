@@ -7,12 +7,14 @@ interface YoutubeJobQueueProps {
   jobs: YoutubeDownloadJob[];
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
+  onRemove?: (id: string) => void;
 }
 
 export function YoutubeJobQueue({
   jobs,
   onCancel,
   onRetry,
+  onRemove,
 }: YoutubeJobQueueProps) {
   const t = useT();
   return (
@@ -27,6 +29,7 @@ export function YoutubeJobQueue({
           line={line}
           onCancel={onCancel}
           onRetry={onRetry}
+          onRemove={onRemove}
         />
       )}
     />

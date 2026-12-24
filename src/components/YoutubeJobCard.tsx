@@ -1,4 +1,5 @@
 import { useT } from "../hooks/useLocale";
+import { translateBackendError } from "../i18n/backendErrors";
 import { getBoardStatus } from "../lib/boardStatus";
 import type { YoutubeDownloadJob } from "../types/youtube";
 import { JobCardBase } from "./JobCardBase";
@@ -8,6 +9,7 @@ interface YoutubeJobCardProps {
   line: number;
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
+  onRemove?: (id: string) => void;
 }
 
 export function YoutubeJobCard({
@@ -15,6 +17,7 @@ export function YoutubeJobCard({
   line,
   onCancel,
   onRetry,
+  onRemove,
 }: YoutubeJobCardProps) {
   const t = useT();
   const statusLabel =
@@ -44,10 +47,12 @@ export function YoutubeJobCard({
       statusLabel={statusLabel}
       progress={job.progress}
       speed={speed}
-      error={job.error}
+      error={job.error ? translateBackendError(job.error, t) : job.error}
       revealTarget={job.output_path ?? job.output_dir}
+      fileTarget={job.output_path}
       onCancel={onCancel}
       onRetry={onRetry}
+      onRemove={onRemove}
     />
   );
 }
