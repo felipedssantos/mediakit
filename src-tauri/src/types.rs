@@ -130,6 +130,8 @@ pub struct YoutubeDownloadOptions {
     pub all_audio_tracks: bool,
     #[serde(default)]
     pub selected_audio_languages: Option<Vec<String>>,
+    #[serde(default)]
+    pub cookies_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

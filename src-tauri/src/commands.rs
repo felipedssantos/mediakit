@@ -109,8 +109,12 @@ pub async fn suggest_output_path(
 }
 
 #[tauri::command]
-pub async fn probe_youtube(app: AppHandle, url: String) -> AppResult<YoutubeVideo> {
-    youtube_probe::probe_url(&app, &url).await
+pub async fn probe_youtube(
+    app: AppHandle,
+    url: String,
+    cookies_path: Option<String>,
+) -> AppResult<YoutubeVideo> {
+    youtube_probe::probe_url(&app, &url, cookies_path.as_deref()).await
 }
 
 #[tauri::command]
@@ -146,6 +150,14 @@ pub async fn retry_youtube_download(
     id: String,
 ) -> AppResult<YoutubeDownloadJob> {
     manager.retry_job(&id)
+}
+
+#[tauri::command]
+pub async fn remove_youtube_download(
+    manager: State<'_, Arc<YoutubeManager>>,
+    id: String,
+) -> AppResult<()> {
+    manager.remove_job(&id)
 }
 
 #[tauri::command]

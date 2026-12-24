@@ -1,4 +1,5 @@
 import { useT } from "../../hooks/useLocale";
+import { translateBackendError } from "../../i18n/backendErrors";
 import { getBoardStatus } from "../../lib/boardStatus";
 import type { ImageDownloadJob } from "../../types/gallery";
 import { JobCardBase } from "../JobCardBase";
@@ -49,7 +50,7 @@ export function ImageDownloadQueue({
             statusLabel={statusLabel}
             progress={job.progress}
             speed={job.speed}
-            error={job.error}
+            error={job.error ? translateBackendError(job.error, t) : job.error}
             revealTarget={job.output_path ?? job.output_dir}
             onCancel={onCancel}
             onRetry={onRetry}

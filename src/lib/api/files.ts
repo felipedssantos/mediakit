@@ -1,5 +1,5 @@
 import { open } from "@tauri-apps/plugin-dialog";
-import { revealItemInDir } from "@tauri-apps/plugin-opener";
+import { openPath, revealItemInDir } from "@tauri-apps/plugin-opener";
 
 import { IMAGE_EXTENSIONS } from "../imagePresets";
 import { VIDEO_EXTENSIONS } from "../presets";
@@ -72,4 +72,11 @@ export async function revealPath(path: string): Promise<void> {
     const folder = target.replace(/[/\\][^/\\]+$/, "");
     await revealItemInDir(folder || target);
   }
+}
+
+/** Opens a file with the system's default application. */
+export async function openFile(path: string): Promise<void> {
+  const target = path.trim();
+  if (!target) return;
+  await openPath(target);
 }

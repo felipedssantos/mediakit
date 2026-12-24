@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-24
+
+### Added
+
+- Optional Netscape `cookies.txt` file selection for YouTube and video downloads (probe and download commands/UI), alongside automatic browser cookie detection.
+- Ability to remove finished, failed, or cancelled items from the video download queue (`remove_youtube_download`).
+- Direct file opening capability (`opener:allow-open-path`) for completed downloads.
+- Localized backend error translation (`src/i18n/backendErrors.ts`) covering all supported languages (`en`, `pt-BR`, `pt-PT`, `es`, `fr`).
+
+### Fixed
+
+- Prioritized the requested video resolution over `[ext=mp4]` in the `yt-dlp` format selector, preventing silent downgrades of VP9/AV1 4K and 2.5K videos to 1080p H.264.
+- Filtered DRM-protected and `mhtml` storyboard entries from available video heights.
+- Improved `yt-dlp` error messages for anti-bot verification, Windows DPAPI cookie decryption errors, locked browser cookie databases, and trailing `ERROR:` lines mixed with download progress output.
+
 ## [0.6.0] - 2026-12-07
 
 ### Added
@@ -71,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Experimental screenshot & annotation overlay (`SCREENSHOT_ENABLED = false` by default).
 - Open-source repository setup: MIT license, contributing guidelines, code of conduct, security policy, CI workflow, ESLint/Prettier/Vitest, `rustfmt`/Clippy, pinned sidecar SHA-256 downloads, and architecture docs.
 
+[0.7.0]: https://github.com/felipedssantos/mediakit/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/felipedssantos/mediakit/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/felipedssantos/mediakit/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/felipedssantos/mediakit/compare/v0.3.0...v0.4.0

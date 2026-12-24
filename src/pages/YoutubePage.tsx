@@ -24,6 +24,7 @@ export function YoutubePage() {
   const queueError = useYoutubeJobs((state) => state.error);
   const cancel = useYoutubeJobs((state) => state.cancel);
   const retry = useYoutubeJobs((state) => state.retry);
+  const remove = useYoutubeJobs((state) => state.remove);
 
   const form = useYoutubeForm();
 
@@ -127,6 +128,31 @@ export function YoutubePage() {
                       </span>
                     )}
                   </div>
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
+                    <span className="min-w-0 truncate text-[11px] text-ink-2">
+                      {form.cookiesPath
+                        ? `${t.imageDownload.cookiesFileLabel}: ${form.cookiesPath}`
+                        : t.imageDownload.cookiesOptional}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => void form.handlePickCookiesFile()}
+                        className="ui-control rounded-lg border border-line bg-inset px-2.5 py-1 text-[11px] font-medium text-ink hover:border-accent hover:text-accent"
+                      >
+                        {t.imageDownload.pickCookiesFile}
+                      </button>
+                      {form.cookiesPath && (
+                        <button
+                          type="button"
+                          onClick={() => form.setCookiesPath(null)}
+                          className="ui-control rounded-lg border border-line bg-inset px-2 py-1 text-[11px] text-ink-2 hover:text-ink"
+                        >
+                          {t.sidecars.clearPath}
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
                 <FieldHint>{t.youtube.cookiesHint}</FieldHint>
               </section>
@@ -147,6 +173,7 @@ export function YoutubePage() {
                 <YoutubeDownloadOptionsPanel
                   mode={form.mode}
                   quality={form.quality}
+                  qualityDisabled={form.readyItems.length === 0}
                   availableHeights={form.availableHeights}
                   audioFormat={form.audioFormat}
                   allAudioTracks={form.allAudioTracks}
@@ -188,6 +215,7 @@ export function YoutubePage() {
             jobs={jobs}
             onCancel={(id) => void cancel(id)}
             onRetry={(id) => void retry(id)}
+            onRemove={(id) => void remove(id)}
           />
         </QueueSidebar>
       </div>

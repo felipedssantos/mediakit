@@ -26,6 +26,7 @@ export interface YoutubeDownloadOptions {
   audio_format: "m4a" | "mp3";
   all_audio_tracks: boolean;
   selected_audio_languages?: string[];
+  cookies_path?: string;
 }
 
 export interface YoutubeDownloadJob {

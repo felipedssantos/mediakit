@@ -14,9 +14,17 @@ tar -C /src \
   -cf - . | tar -C /app -xf -
 
 echo ">>> Downloading Linux sidecars (ffmpeg, ffprobe, yt-dlp, gallery-dl)..."
-curl -fsSL "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz" -o /tmp/ffmpeg.tar.xz
+FFMPEG_URL="$(curl -fsSL https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest \
+  | grep -oE 'https://[^"]+ffmpeg-[^"]+linux64-gpl\.tar\.xz' \
+  | grep -vE 'gpl-(shared|vulkan)' \
+  | head -n 1)"
+if [ -z "${FFMPEG_URL}" ]; then
+  echo "Failed to resolve latest linux64-gpl FFmpeg release URL" >&2
+  exit 1
+fi
+curl -fsSL "${FFMPEG_URL}" -o /tmp/ffmpeg.tar.xz
 tar -xJf /tmp/ffmpeg.tar.xz -C /tmp
-FFMPEG_DIR="$(find /tmp -maxdepth 1 -type d -name 'ffmpeg-master-latest-linux64-gpl' | head -n 1)"
+FFMPEG_DIR="$(find /tmp -maxdepth 1 -type d -name 'ffmpeg-*-linux64-gpl' | head -n 1)"
 cp "${FFMPEG_DIR}/bin/ffmpeg" /app/src-tauri/binaries/ffmpeg-x86_64-unknown-linux-gnu
 cp "${FFMPEG_DIR}/bin/ffprobe" /app/src-tauri/binaries/ffprobe-x86_64-unknown-linux-gnu
 rm -rf /tmp/ffmpeg.tar.xz "${FFMPEG_DIR}"

@@ -10,6 +10,8 @@ export const fr: Translations = {
     cancel: "Annuler",
     retry: "Réessayer",
     openFolder: "Ouvrir le dossier",
+    openFile: "Ouvrir le fichier",
+    remove: "Retirer",
     delete: "Supprimer",
     copy: "Copier",
     copied: "Copié",
@@ -622,5 +624,69 @@ export const fr: Translations = {
       size === "original"
         ? `Optimisée · ${fmt.toUpperCase()}`
         : `Optimisée · ${fmt.toUpperCase()} · ${size}px`,
+  },
+  backendErrors: {
+    videoUnavailable:
+      "Cette vidéo n'est pas disponible (privée, supprimée ou restreinte).",
+    videoLoginRequired:
+      "Cette vidéo nécessite une connexion. Connectez-vous dans Chrome, Edge, Firefox ou un autre navigateur sur cet ordinateur et réessayez.",
+    videoBotCheck:
+      "YouTube a demandé une vérification anti-bot. Fermez complètement votre navigateur, utilisez Firefox connecté ou importez un fichier cookies.txt.",
+    videoCookiesDpapi:
+      "Le navigateur a bloqué ou chiffré les cookies sous Windows (DPAPI). Utilisez Firefox connecté ou importez un fichier cookies.txt.",
+    videoCookiesLocked:
+      "Impossible de lire les cookies car le navigateur tourne en arrière-plan. Fermez-le complètement ou importez un fichier cookies.txt.",
+    videoCookiesMissing:
+      "Le fichier cookies.txt sélectionné n'existe pas.",
+    videoAgeRestricted:
+      "Cette vidéo nécessite une connexion ou une confirmation d'âge. Connectez-vous dans votre navigateur et réessayez.",
+    videoUnsupportedUrl:
+      "Ce lien n'a pas été reconnu. Vérifiez l'adresse ou essayez un autre site.",
+    videoReadFailed:
+      "Impossible de lire cette vidéo. Vérifiez le lien et réessayez.",
+    videoReadFailedPrefix: (detail: string) =>
+      `Impossible de lire cette vidéo : ${detail}`,
+    videoIsPlaylist:
+      "Ce lien est une playlist. Ouvrez une vidéo spécifique pour la télécharger.",
+    videoEmptyUrl: "Collez un lien vidéo pour continuer",
+    videoInvalidUrl: "URL invalide : utilisez un lien http:// ou https://",
+    ytdlpInvalidResponse: (detail: string) =>
+      `Réponse invalide de yt-dlp : ${detail}`,
+    galleryCookiesLocked:
+      "Chrome/Brave/Edge a verrouillé ou chiffré les cookies sur Windows. Fermez le navigateur, utilisez Firefox connecté ou importez un fichier cookies.txt.",
+    galleryLoginRequired:
+      "Cette publication nécessite une connexion/des cookies. Utilisez Firefox connecté ou importez un fichier cookies.txt exporté depuis votre navigateur.",
+    galleryNotFound: "Publication introuvable ou profil privé.",
+    galleryRateLimit:
+      "Limite de requêtes atteinte. Patientez quelques instants et réessayez.",
+    galleryAnalyzeFailed: "Échec de l'analyse du lien.",
+    galleryNoImages: "Aucune image trouvée sur cette page.",
+    httpClientFailed: (detail: string) =>
+      `Erreur lors du démarrage du client HTTP : ${detail}`,
+    galleryPageAccessFailed: (detail: string) =>
+      `Impossible d'accéder à la page : ${detail}`,
+    galleryPageHttpError: (detail: string) =>
+      `La page a renvoyé une erreur HTTP : ${detail}`,
+    galleryPageReadError: (detail: string) =>
+      `Erreur lors de la lecture du contenu de la page : ${detail}`,
+    galleryThumbFailed: (detail: string) =>
+      `Échec du chargement de la miniature : ${detail}`,
+    galleryThumbHttpError: (detail: string) =>
+      `Erreur HTTP sur la miniature : ${detail}`,
+    galleryThumbBytesError: (detail: string) =>
+      `Erreur lors de la lecture de la miniature : ${detail}`,
+    galleryCreateDirError: (detail: string) =>
+      `Impossible de créer le dossier de destination : ${detail}`,
+    galleryDownloadHttpError: (detail: string) =>
+      `Erreur HTTP lors du téléchargement de l'image : ${detail}`,
+    galleryDownloadNetworkError: (detail: string) =>
+      `Erreur réseau lors du téléchargement de l'image : ${detail}`,
+    galleryDownloadReadError: (detail: string) =>
+      `Erreur lors de la lecture de l'image depuis le réseau : ${detail}`,
+    gallerySaveError: (detail: string) =>
+      `Erreur lors de l'enregistrement de l'image : ${detail}`,
+    galleryTempFileError: (detail: string) =>
+      `Erreur lors de l'écriture du fichier temporaire : ${detail}`,
+    galleryFfmpegError: "Échec de la compression de l'image avec FFmpeg.",
   },
 };
