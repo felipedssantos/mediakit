@@ -12,8 +12,8 @@ use crate::queue::JobQueue;
 use crate::sidecar::{resolve_sidecar_path, run_output, spawn_sidecar, stream_lines};
 use crate::types::{JobStatus, YoutubeDownloadJob};
 use crate::youtube::cookies::CookieCache;
-use crate::youtube::{extract_dubbing_audio_choices, parse_quality_height};
 use crate::youtube::probe::humanize_ytdlp_error;
+use crate::youtube::{extract_dubbing_audio_choices, parse_quality_height};
 
 /// Executes a `yt-dlp` download job, streaming progress, post-processing state, and cancellation.
 pub async fn run_download(

@@ -309,21 +309,17 @@ mod tests {
     #[test]
     fn humanizes_common_ytdlp_errors() {
         assert!(
-            humanize_ytdlp_error("ERROR: Sign in to confirm you're not a bot")
-                .contains("anti-bot")
+            humanize_ytdlp_error("ERROR: Sign in to confirm you're not a bot").contains("anti-bot")
         );
-        assert!(
-            humanize_ytdlp_error("ERROR: Failed to decrypt with DPAPI").contains("DPAPI")
-        );
+        assert!(humanize_ytdlp_error("ERROR: Failed to decrypt with DPAPI").contains("DPAPI"));
         assert!(
             humanize_ytdlp_error("ERROR: Could not copy Chrome cookie database")
                 .contains("segundo plano")
         );
-        assert!(
-            humanize_ytdlp_error("ERROR: Login required to view this video").contains("login")
-        );
+        assert!(humanize_ytdlp_error("ERROR: Login required to view this video").contains("login"));
         assert!(humanize_ytdlp_error("ERROR: Video unavailable").contains("não está disponível"));
-        let mixed_tail = "[download] 0.0% of 2.18GiB at 2.44MiB/s ETA 15:14\nERROR: Did not get any data blocks";
+        let mixed_tail =
+            "[download] 0.0% of 2.18GiB at 2.44MiB/s ETA 15:14\nERROR: Did not get any data blocks";
         assert_eq!(
             humanize_ytdlp_error(mixed_tail),
             "Não foi possível ler este vídeo: ERROR: Did not get any data blocks"
